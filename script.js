@@ -3,10 +3,10 @@ const $ = (id) => document.getElementById(id);
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText(username);
-    $("copy").textContent = "Tersalin ✓";
-    setTimeout(() => ($("copy").textContent = "Salin username"), 1800);
+    $("copy").textContent = t("done");
+    setTimeout(() => ($("copy").textContent = t("copy")), 1800);
   } catch {
-    prompt("Salin username", username);
+    prompt(t("copy"), username);
   }
 };
 document.addEventListener("scroll", () => {
@@ -41,8 +41,9 @@ function profil(p) {
     "https://www.instagram.com/" + username + "/";
   $("mail").textContent = "@" + username + " ↗";
   if (p.cv) {
-    const a = elemen("a", "Unduh CV ↓");
+    const a = elemen("a", t("cv"));
     a.className = "btn";
+    a.id = "cvLink";
     a.href = media(p.cv) + "?download=CV.pdf";
     $("intro").nextElementSibling.append(a);
   }
@@ -63,14 +64,14 @@ function koleksi(rows) {
     const block = document.createElement("section"),
       list = document.createElement("div");
     block.id = jenis.toLowerCase();
-    block.append(elemen("h2", jenis), list);
+    block.append(elemen("h2", t(jenis)), list);
     for (const item of items) {
       const box = document.createElement("details"),
         title = elemen("summary", item.judul);
       if (item.periode) title.append(elemen("small", item.periode));
       box.append(title, elemen("p", item.isi));
       if (/^https:\/\//i.test(item.tautan)) {
-        const a = elemen("a", "Buka tautan ↗");
+        const a = elemen("a", t("open"));
         a.href = item.tautan;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
@@ -81,16 +82,52 @@ function koleksi(rows) {
     $("koleksi").append(block);
   }
   if (rows.length) {
-    const a = elemen("a", "Karya & riwayat");
+    const a = elemen("a", t("work"));
     a.href = "#koleksi";
     document
       .querySelector("nav")
       .insertBefore(a, document.querySelector("nav").lastElementChild);
   }
 }
+const isiAwal = {
+  intro: $("intro").textContent.trim(),
+  bio: $("bio").textContent.trim(),
+  keahlian: "Routing, Switching, Keamanan jaringan",
+  nama: "Fanzuri Hamzah, S.Kom",
+  panggilan: "Fanzuri",
+  profesi: "Network Engineer",
+  instagram: username,
+  terjemahan: {
+    en: {
+      intro:
+        "Network engineer focused on reliable connections, secure networks and clear communication.",
+      bio: "I’m Fanzuri Hamzah, a network engineer interested in network design and troubleshooting.",
+      keahlian: "Routing, Switching, Network security",
+    },
+    de: {
+      profesi: "Netzwerktechniker",
+      intro:
+        "Netzwerktechniker mit Schwerpunkt auf stabilen Verbindungen, sicheren Netzen und zuverlässiger Kommunikation.",
+      bio: "Ich bin Fanzuri Hamzah. Als Netzwerktechniker interessiere ich mich für Netzwerkplanung und Fehlersuche.",
+      keahlian: "Routing, Switching, Netzwerksicherheit",
+    },
+  },
+};
+publik = isiAwal;
+$("bahasa").onchange = (e) => {
+  lang = e.target.value;
+  try {
+    localStorage.setItem("fh-lang", lang);
+  } catch {}
+  terapkan();
+};
+terapkan();
 if (db) {
   hasil(db.from("fh_profil").select("*").eq("id", 1).single())
-    .then(profil)
+    .then((p) => {
+      publik = p;
+      terapkan();
+    })
     .catch(console.error);
   hasil(
     db
@@ -99,7 +136,10 @@ if (db) {
       .eq("terbit", true)
       .order("dibuat", { ascending: false }),
   )
-    .then(koleksi)
+    .then((rows) => {
+      daftar = rows;
+      terapkan();
+    })
     .catch(console.error);
   db.rpc("fh_hitung").then(({ error }) => {
     if (error) console.warn(error.message);
@@ -112,7 +152,11 @@ if (db) {
       status = form.querySelector("output"),
       btn = form.querySelector("button");
     btn.disabled = true;
-    status.textContent = "Mengirim…";
+    const report = (key) => {
+      status.dataset.key = key;
+      status.textContent = t(key);
+    };
+    report("sending");
     try {
       await hasil(
         db.rpc("fh_kirim", {
@@ -122,12 +166,15 @@ if (db) {
         }),
       );
       form.reset();
-      status.textContent = "Pesan terkirim. Terima kasih!";
+      report("sent");
     } catch (err) {
-      status.textContent =
+      report(
         err.code === "P0001"
-          ? err.message
-          : "Pengiriman gagal. Coba lagi atau hubungi lewat Instagram.";
+          ? err.message.includes("Tunggu")
+            ? "wait"
+            : "check"
+          : "failed",
+      );
     } finally {
       btn.disabled = false;
     }

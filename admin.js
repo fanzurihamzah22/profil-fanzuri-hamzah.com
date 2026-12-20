@@ -15,7 +15,10 @@ for (const el of document.querySelectorAll("[data-tab]"))
   el.onclick = () => tab(el.dataset.tab);
 for (const jenis of jenisKonten)
   $("item").elements.jenis.add(new Option(jenis, jenis));
+pasangBahasa($("biodata"), ["profesi", "intro", "bio", "keahlian"]);
+pasangBahasa($("item"), ["judul", "periode", "isi"]);
 function isiForm(form, data) {
+  isiBahasa(form, data);
   for (const el of form.elements) {
     if (!el.name || !(el.name in data)) continue;
     if (el.type === "checkbox") el.checked = data[el.name];
@@ -112,7 +115,7 @@ async function muat() {
         .from("fh_statistik")
         .select("*")
         .order("hari", { ascending: false })
-        .limit(7),
+        .limit(366),
     ),
   ]);
   tampilkan(items, $("list"), "fh_konten");
@@ -131,12 +134,7 @@ async function muat() {
     card.append(elemen("strong", value));
     $("stats").append(card);
   }
-  $("days").replaceChildren(
-    ...stats.map((r) =>
-      elemen("div", r.hari + "  ·  " + r.tayangan + " tayangan"),
-    ),
-  );
-  if (!stats.length) $("days").textContent = "Belum ada tayangan.";
+  grafik(stats, today);
 }
 async function masuk() {
   $("out").hidden = false;
@@ -151,7 +149,7 @@ async function masuk() {
   $("login").hidden = true;
   $("login").reset();
   $("panel").hidden = false;
-  tab("ringkas");
+  tab(location.hash === "#pesan" ? "pesan" : "ringkas");
 }
 submit("login", async (data) => {
   await hasil(db.auth.signInWithPassword(data));
@@ -167,6 +165,7 @@ $("item").onreset = () => {
   $("formTitle").textContent = "Tambah konten";
 };
 submit("item", async (data, form) => {
+  data.terjemahan = bacaBahasa(form);
   data.terbit = form.elements.terbit.checked;
   const table = db.from("fh_konten");
   await hasil(
@@ -184,6 +183,7 @@ submit("password", async (data, form) => {
   info("Kata sandi diubah.");
 });
 submit("biodata", async (data, form) => {
+  data.terjemahan = bacaBahasa(form);
   const storage = db.storage.from("fh-media"),
     baru = [],
     lama = [];

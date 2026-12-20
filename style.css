@@ -370,3 +370,58 @@ nav {
     padding: 12px;
   }
 }
+#bahasa {
+  font:
+    700 14px Jakarta,
+    sans-serif;
+  border: 1px solid #caccea;
+  border-radius: 24px;
+  padding: 10px 12px;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+}
+header nav {
+  gap: 18px;
+}
+header nav a {
+  white-space: nowrap;
+}
+#intro,
+#bio {
+  white-space: pre-line;
+}
+@media (max-width: 1050px) {
+  header {
+    flex-wrap: wrap;
+  }
+  header nav {
+    order: 4;
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (max-width: 540px) {
+  header {
+    gap: 8px;
+  }
+  header nav {
+    gap: 8px 16px;
+  }
+  #edit {
+    font-size: 12px;
+    padding: 9px;
+  }
+  #bahasa {
+    padding: 7px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .brand svg {
+    width: 23px;
+  }
+  html[lang="de"] h1 {
+    font-size: 11.6vw;
+  }
+}

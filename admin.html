@@ -46,7 +46,14 @@
           <h1>Ringkasan</h1>
           <div id="stats"></div>
           <article class="card">
-            <h2>Tayangan terbaru</h2>
+            <div class="flex">
+              <h2>Grafik tayangan</h2>
+              <select aria-label="Rentang waktu" id="rentang">
+                <option value="7">7 hari</option>
+                <option value="30">30 hari</option>
+                <option value="12">12 bulan</option>
+              </select>
+            </div>
             <p>
               Setiap pemuatan halaman publik dihitung satu kali, termasuk
               kunjungan berulang. Waktu mengikuti WIB.
@@ -170,6 +177,8 @@
     <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="koneksi.js"></script>
+    <script src="grafik.js"></script>
+    <script src="terjemahan.js"></script>
     <script src="admin.js"></script>
   </body>
 </html>

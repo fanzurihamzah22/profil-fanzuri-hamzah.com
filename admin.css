@@ -169,3 +169,91 @@ output:empty {
     margin-bottom: 12px;
   }
 }
+#days div {
+  border: 0;
+  padding: 0;
+}
+#days .scroll {
+  overflow: auto;
+}
+#days .bars {
+  display: flex;
+  height: 214px;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 45px,
+    #e7ecf6 45px 46px
+  );
+  margin-bottom: 32px;
+  border-bottom: 1px solid #bec9e4;
+}
+.bars button {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+.bars button:hover,
+.bars button:focus-visible {
+  background: #304ef411;
+  outline-offset: -2px;
+}
+.bars span {
+  display: block;
+  width: 68%;
+  max-width: 55px;
+  border-radius: 7px 7px 0 0;
+}
+.bars .fill {
+  background: #8095ff;
+  min-height: 3px;
+}
+.bars .picked .fill {
+  background: #304ef4;
+}
+.bars .zero {
+  height: 2px !important;
+  background: #bcc6da;
+}
+.bars small {
+  position: absolute;
+  top: 100%;
+  font-size: 11px;
+  color: #414a66;
+  white-space: nowrap;
+  padding-top: 6px;
+}
+#days .readout {
+  position: static;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+#days details div {
+  padding: 6px;
+  border-bottom: 1px solid #eee;
+}
+#days strong {
+  font-size: 28px;
+}
+#days summary,
+.translations summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.translations {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid #dce0ed;
+  border-radius: 14px;
+}
+#rentang {
+  width: auto;
+  margin-left: auto;
+}
