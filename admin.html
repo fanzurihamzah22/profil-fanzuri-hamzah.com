@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Kelola profil · Fanzuri</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <header>
+      <strong><i>✳</i> Ruang admin</strong
+      ><a href="./" target="_blank" rel="noopener">Lihat situs ↗</a
+      ><button id="out" hidden>Keluar</button>
+    </header>
+    <main>
+      <output role="status" id="status">Memeriksa koneksi…</output>
+      <form id="login" class="card narrow" hidden>
+        <small>PROFIL PRIBADI</small>
+        <h1>Masuk ke dashboard</h1>
+        <label
+          >Email admin<input
+            name="email"
+            type="email"
+            autocomplete="username"
+            required
+        /></label>
+        <label
+          >Kata sandi<input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+        /></label>
+        <button class="primary">Masuk →</button>
+      </form>
+      <div id="panel" hidden>
+        <nav>
+          <button data-tab="ringkas">Ringkasan</button
+          ><button data-tab="profil">Profil & CV</button
+          ><button data-tab="konten">Konten</button
+          ><button data-tab="pesan">Pesan</button
+          ><button data-tab="akun">Akun</button>
+        </nav>
+        <section id="ringkas">
+          <h1>Ringkasan</h1>
+          <div id="stats"></div>
+          <article class="card">
+            <h2>Tayangan terbaru</h2>
+            <p>
+              Setiap pemuatan halaman publik dihitung satu kali, termasuk
+              kunjungan berulang. Waktu mengikuti WIB.
+            </p>
+            <div id="days"></div>
+          </article>
+        </section>
+        <section id="profil" hidden>
+          <h1>Profil & CV</h1>
+          <form id="biodata" class="card">
+            <div class="grid">
+              <label
+                >Nama lengkap<input
+                  name="nama"
+                  maxlength="90"
+                  required /></label
+              ><label
+                >Nama panggilan<input name="panggilan" maxlength="20" required
+              /></label>
+              <label>Profesi<input name="profesi" required /></label
+              ><label
+                >Instagram tanpa @<input
+                  name="instagram"
+                  pattern="[A-Za-z0-9_.]{1,30}"
+                  required
+              /></label>
+            </div>
+            <label>Perkenalan<textarea name="intro" required></textarea></label
+            ><label
+              >Tentang saya<textarea name="bio" required></textarea>
+            </label>
+            <label
+              >Keahlian, pisahkan dengan koma<input name="keahlian"
+            /></label>
+            <p>
+              Foto dan CV dapat dilihat publik. Maksimal 5 MB per file. Hapus
+              informasi sensitif sebelum mengunggah.
+            </p>
+            <div class="grid">
+              <label
+                >Foto baru<input
+                  type="file"
+                  id="foto"
+                  accept="image/jpeg,image/png,image/webp" /></label
+              ><label
+                >CV baru<input type="file" id="cv" accept="application/pdf"
+              /></label>
+            </div>
+            <label
+              ><input type="checkbox" id="resetFoto" /> Kembali ke foto
+              bawaan</label
+            ><label
+              ><input type="checkbox" id="hapusCv" /> Hapus CV dari
+              profil</label
+            >
+            <button class="primary">Simpan profil</button>
+          </form>
+        </section>
+        <section id="konten" hidden>
+          <h1>Konten</h1>
+          <div class="grid">
+            <form id="item" class="card">
+              <h2 id="formTitle">Tambah konten</h2>
+              <label>Kategori<select name="jenis"></select></label>
+              <label
+                >Judul atau nama instansi<input
+                  name="judul"
+                  maxlength="150"
+                  required
+              /></label>
+              <label
+                >Periode atau tanggal<input
+                  name="periode"
+                  placeholder="Contoh 2024 – sekarang"
+              /></label>
+              <label
+                >Deskripsi atau isi artikel<textarea
+                  name="isi"
+                  rows="6"
+                  required
+                ></textarea>
+              </label>
+              <label
+                >Tautan opsional<input
+                  name="tautan"
+                  type="url"
+                  pattern="https://.+"
+                  placeholder="https://"
+              /></label>
+              <label
+                ><input type="checkbox" name="terbit" /> Tampilkan di situs
+                publik</label
+              >
+              <div class="flex">
+                <button class="primary">Simpan</button
+                ><button type="reset">Batal</button>
+              </div>
+            </form>
+            <div id="list"></div>
+          </div>
+        </section>
+        <section id="pesan" hidden>
+          <h1>Pesan masuk</h1>
+          <div id="inbox"></div>
+        </section>
+        <section id="akun" hidden>
+          <h1>Keamanan akun</h1>
+          <form id="password" class="card">
+            <label
+              >Kata sandi baru (minimal 12 karakter)<input
+                name="baru"
+                type="password"
+                autocomplete="new-password"
+                required
+                minlength="12" /></label
+            ><button class="primary">Ubah kata sandi</button>
+          </form>
+        </section>
+      </div>
+    </main>
+    <script src="config.js"></script>
+    <script src="supabase.js"></script>
+    <script src="koneksi.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>

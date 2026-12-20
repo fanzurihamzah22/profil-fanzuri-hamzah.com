@@ -313,3 +313,60 @@ body {
     font-size: 12px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+#koleksi section {
+  border-bottom: 1px solid #ddd;
+  padding: 50px 0;
+}
+details {
+  border-top: 1px solid #cdcdd8;
+  text-align: left;
+  padding: 18px 0;
+}
+summary {
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+summary small {
+  display: block;
+  color: #626578;
+  font-size: 14px;
+  margin-top: 6px;
+}
+details p {
+  padding: 16px 0;
+  white-space: pre-wrap;
+}
+details a {
+  color: var(--blue);
+}
+#kirim {
+  width: min(88%, 620px);
+  margin: 0 auto 70px;
+  padding: 26px;
+  background: #efefff;
+  border-radius: 22px;
+}
+#kirim p,
+output {
+  display: block;
+  font-size: 14px;
+  margin: 14px 0;
+}
+nav {
+  flex-wrap: wrap;
+}
+@media (max-width: 950px) {
+  nav {
+    gap: 12px;
+  }
+  #beranda .row {
+    gap: 8px;
+  }
+  #beranda .btn {
+    padding: 12px;
+  }
+}

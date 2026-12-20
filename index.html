@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="id">
   <head>
-    <meta name="google-site-verification" 
-          content="MYKv7c0CIXkbifsJovWJve5NFtlEO4J4YJapOtggn0E" />
+    <meta
+      name="google-site-verification"
+      content="MYKv7c0CIXkbifsJovWJve5NFtlEO4J4YJapOtggn0E"
+    />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Fanzuri Hamzah, S.Kom | Network Engineer</title>
@@ -112,11 +114,7 @@
           </div>
         </div>
         <div class="art">
-          <img
-            id="foto"
-            alt="foto Fanzuri Hamzah"
-            src="foto.jpg"
-          /><svg
+          <img id="foto" alt="foto Fanzuri Hamzah" src="foto.jpg" /><svg
             class="doodles"
             viewBox="0 0 500 500"
             fill="none"
@@ -161,6 +159,7 @@
           </div>
         </section>
       </div>
+      <div id="koleksi"></div>
       <section id="kontak">
         <div>
           <div class="eyebrow">Kontak</div>
@@ -183,11 +182,33 @@
           </div>
         </div>
       </section>
+      <form id="kirim" hidden>
+        <h3>Kirim pesan pribadi</h3>
+        <label>Nama<input name="nama" required maxlength="80" /></label>
+        <label
+          >Email balasan<input
+            type="email"
+            name="email"
+            required
+            maxlength="254"
+        /></label>
+        <label
+          >Pesan<textarea required name="isi" maxlength="2000"></textarea>
+        </label>
+        <p>
+          Nama, email, dan pesan disimpan untuk dibaca oleh pengelola situs.
+        </p>
+        <button class="primary">Kirim pesan ↗</button
+        ><output role="status"></output>
+      </form>
     </main>
     <footer>
       <span id="author">© Fanzuri Hamzah, S.Kom</span
       ><a href="#beranda">Kembali ke atas ↑</a>
     </footer>
+    <script src="config.js"></script>
+    <script src="supabase.js"></script>
+    <script src="koneksi.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

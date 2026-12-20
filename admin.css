@@ -1,0 +1,171 @@
+@font-face {
+  font-family: Jakarta;
+  src: url(font.ttf);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: #f5f6fb;
+  color: #182038;
+  font:
+    500 15px/1.6 Jakarta,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+main,
+header {
+  width: min(1060px, 92%);
+  margin: auto;
+}
+header,
+nav,
+.flex {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+header {
+  padding: 24px 0;
+  border-bottom: 1px solid #dae0ec;
+  margin-bottom: 28px;
+}
+strong {
+  margin-right: auto;
+  font-size: 21px;
+  letter-spacing: -1px;
+}
+i {
+  color: #304ef4;
+  font: normal 28px sans-serif;
+  vertical-align: middle;
+}
+h1 {
+  font-size: clamp(26px, 4vw, 40px);
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+}
+h2 {
+  margin: 0;
+  font-size: 21px;
+}
+small,
+a {
+  font-weight: 750;
+  color: #2947d4;
+  text-decoration: none;
+}
+p {
+  white-space: pre-wrap;
+  color: #535e78;
+}
+.card,
+output {
+  display: block;
+  background: white;
+  border: 1px solid #dce0ed;
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 30px);
+  margin-bottom: 18px;
+  min-width: 0;
+}
+.narrow {
+  max-width: 460px;
+  margin: 8vh auto;
+}
+.grid,
+#stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+#stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#stats strong {
+  display: block;
+  font-size: 36px;
+}
+label {
+  display: block;
+  font-weight: 650;
+  margin: 15px 0;
+}
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #ccd1df;
+  border-radius: 12px;
+  padding: 11px;
+}
+input:not([type="checkbox"]),
+textarea,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 450;
+}
+input[type="checkbox"] {
+  accent-color: #304ef4;
+}
+button {
+  font-weight: 700;
+  cursor: pointer;
+  padding: 10px 17px;
+}
+button:hover {
+  border-color: #304ef4;
+}
+button:disabled {
+  opacity: 0.6;
+}
+.active,
+.primary {
+  background: #304ef4;
+  border-color: #304ef4;
+  color: white;
+}
+.danger {
+  color: #b62142;
+}
+output {
+  position: sticky;
+  top: 6px;
+  z-index: 1;
+  background: #ebefff;
+  color: #182faf;
+  padding: 14px;
+}
+output:empty {
+  display: none;
+}
+#days div {
+  border-top: 1px solid #eee;
+  padding: 12px 0;
+}
+@media (max-width: 680px) {
+  .grid,
+  #stats {
+    display: block;
+  }
+  button {
+    padding: 9px 12px;
+  }
+  header strong {
+    font-size: 17px;
+  }
+  .card {
+    margin-bottom: 12px;
+  }
+}
