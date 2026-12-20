@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+<defs><clipPath id="c"><circle cx="250" cy="250" r="247"/></clipPath></defs>
+<g clip-path="url(#c)" stroke="#171924" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="250" cy="250" r="247" fill="#ffcd52" stroke="none"/>
+<path fill="#3459fc" d="M50 512Q52 407 143 380C92 316 169 300 222 304L308 300Q408 312 362 382Q452 398 468 511"/>
+<path fill="#1733b6" d="M141 347Q222 294 359 340L267 426Z"/>
+<path fill="#f7b58a" d="M200 271L196 361L259 418L315 365L305 265"/>
+<path fill="#191a22" d="M203 302L202 349Q275 381 307 316"/>
+<g transform="rotate(-7 240 220)">
+<path fill="#181923" d="M132 244Q91 223 112 177Q70 154 115 120Q90 115 89 86Q117 106 147 79Q180 32 229 58Q268 24 302 66Q349 51 360 106Q413 114 371 175Q388 211 340 246Z"/>
+<path fill="#ffc197" d="M150 202Q108 177 119 224Q125 257 160 253Q177 324 242 334Q310 336 334 254Q376 260 376 216Q370 181 342 202L335 141Q298 159 266 126Q248 164 199 166L214 141Q193 164 155 165Z"/>
+<path fill="#181923" d="M135 156L156 220L164 146M326 141L336 217L356 148"/>
+<path fill="none" stroke-width="8" d="M179 183Q194 175 210 181M273 180Q290 174 304 184"/>
+<g fill="#ff966f" stroke="none"><ellipse cx="185" cy="249" rx="21" ry="10"/><ellipse cx="300" cy="249" rx="21" ry="10"/></g>
+<g fill="none"><circle cx="197" cy="216" r="34"/><circle cx="287" cy="216" r="34"/><path d="M231 212Q243 205 253 212M162 207L141 201M322 207L345 201M242 222L235 242L246 245"/></g>
+<g fill="#171924"><ellipse cx="201" cy="216" rx="4" ry="8"/><ellipse cx="283" cy="216" rx="4" ry="8"/></g>
+<path fill="white" d="M214 265Q243 276 273 263Q248 308 214 265Z"/>
+<path stroke="#424351" fill="none" d="M127 121Q159 121 177 90M222 101Q256 100 271 79M307 86Q332 85 338 111"/>
+</g>
+<path fill="#3459fc" d="M143 380Q108 309 175 315Q156 332 204 359L263 407L298 355Q338 329 323 315Q395 322 362 382L268 428Z" stroke="none"/>
+<path fill="none" d="M145 380Q173 376 248 419M166 337Q199 349 263 407Q293 365 341 340M362 382Q313 384 267 424M135 445L145 487M380 437L362 492"/>
+<path stroke="white" stroke-width="8" d="M205 403L200 485M303 406L312 465"/>
+</g></svg>
