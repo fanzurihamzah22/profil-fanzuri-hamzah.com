@@ -1,5 +1,14 @@
 // V7. Seluruh hasil terminal berasal dari topologi ilustratif di bawah.
 Object.assign(kata, {
+  misi: ["Misi jaringan", "Network missions", "Netzwerkmissionen"],
+  game8: ["Misi", "Missions", "Missionen"],
+  share8: ["Bagikan artikel", "Share article", "Artikel teilen"],
+  native8: ["Aplikasi lain", "Other apps", "Weitere Apps"],
+  fallback8: [
+    "Pilih dan salin tautan secara manual.",
+    "Select and copy the link manually.",
+    "Link markieren und manuell kopieren.",
+  ],
   blog: ["Blog", "Blog", "Blog"],
   article: ["Artikel", "Article", "Artikel"],
   terminal: ["Terminal jaringan", "Network terminal", "Netzwerkterminal"],
@@ -60,7 +69,7 @@ Object.assign(kata, {
   source7: ["Buka referensi", "Open reference", "Quelle öffnen"],
 });
 // Markup ini hanya berisi angka dan bentuk internal. Teks dari pengguna selalu melalui textContent.
-function topology7() {
+function topology7(assetsOnly = false) {
   const rack = (i) => `<g transform="translate(0 ${-i * 18})">
     <path fill="url(#metal7)" d="M-46 -11 0 -34 46 -11 0 12Z"/>
     <path fill="#124578" d="M-46 -11 0 12V27L-46 4Z"/><path fill="#0b2149" d="M46 -11 0 12V27L46 4Z"/>
@@ -105,14 +114,16 @@ function topology7() {
     "M96 273 253 190 410 273",
     "M96 273 253 190 410 273 567 190 410 107",
   ];
-  return `<svg viewBox="0 0 666 365" aria-hidden="true">
-  <defs>
+  const defs = `<defs>
    <linearGradient id="metal7" x2=".85" y2="1"><stop stop-color="#76eafa"/><stop offset=".5" stop-color="#2d97e6"/><stop offset="1" stop-color="#4156b0"/></linearGradient>
    <linearGradient id="body7"><stop stop-color="#1667a3"/><stop offset="1" stop-color="#091f4c"/></linearGradient>
    <linearGradient id="display7" x2=".7" y2="1"><stop stop-color="#185394"/><stop offset="1" stop-color="#061a34"/></linearGradient>
    <radialGradient id="ocean7" cx=".32" cy=".27" r=".72"><stop stop-color="#1ac0dd"/><stop offset="1" stop-color="#113c99"/></radialGradient>
    <pattern id="grid7" width="78.5" height="41.5" patternUnits="userSpaceOnUse" x="17.5" y="24"><path fill="none" d="M0 0 78.5 41.5M78.5 0 0 41.5" stroke="#82c7ff" opacity=".115"/></pattern>
-  </defs>
+  </defs>`;
+  if (assetsOnly) return { drawings, defs };
+  return `<svg viewBox="0 0 666 365" aria-hidden="true">
+  ${defs}
   <rect width="666" height="365" fill="url(#grid7)"/>
   <g fill="none" stroke-linecap="round">
   <path d="M96 107 253 190 96 273M253 190 410 273 567 190 410 107" stroke="#325383" stroke-width="4"/>
@@ -258,6 +269,7 @@ function renderNetwork7() {
   }
 }
 function page7(p) {
+  if (view === "misi") misi8.draw();
   if ($("scene")) renderNetwork7();
   if (view === "blog" || view === "article") showJournal7(p);
 }
@@ -357,7 +369,7 @@ function showJournal7(p) {
     filter7();
     return;
   }
-  const id = new URLSearchParams(location.search).get("id");
+  const id = new URLSearchParams(location.search).get("id")?.toLowerCase();
   const row = rows.find((r) => r.id === id);
   if (!row) {
     document.querySelector("meta[name=robots]").content = "noindex,follow";
@@ -395,11 +407,76 @@ function showJournal7(p) {
       prompt(t("link7"), url);
     }
   };
-  bar.append(elemen("strong", p.nama), btn);
+  const share = make("button", "clip7 share8", t("share8"));
+  share.onclick = () => openShare8(row.judul, url);
+  const actions = make("div", "sharing8");
+  actions.append(btn, share);
+  bar.append(elemen("strong", p.nama), actions);
   wrap.append(meta7(row), elemen("h1", row.judul), bar, cover7(row), isiTulisan7(row.isi));
   const link = external(row.tautan, t("source7") + " ↗");
   if (link) wrap.append(link);
   const more = make("a", "text7", t("openCLI") + " →");
   more.href = "terminal.html";
   content.append(wrap, more);
+}
+
+function openShare8(title, url) {
+  const dialog = $("shareDialog"),
+    options = $("shareOptions"),
+    status = $("shareStatus"),
+    field = $("sharedUrl");
+  const close = $("closeShare");
+  close.onclick = () => dialog.close();
+  close.setAttribute("aria-label", t("close"));
+  options.replaceChildren();
+  status.textContent = "";
+  $("sharedTitle").textContent = title;
+  field.value = url;
+  field.onclick = () => field.select();
+  const copy = $("copyShare");
+  copy.textContent = t("link7");
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = t("done");
+    } catch {
+      field.focus();
+      field.select();
+      status.textContent = t("fallback8");
+    }
+  };
+  const links = [
+    ["WhatsApp", "WA", "#167759", "https://wa.me/", { text: title + "\n" + url }],
+    ["Telegram", "TG", "#1471ad", "https://t.me/share/url", { url, text: title }],
+    ["LinkedIn", "in", "#175baf", "https://www.linkedin.com/sharing/share-offsite/", { url }],
+    ["Facebook", "f", "#285dd0", "https://www.facebook.com/sharer/sharer.php", { u: url }],
+    ["X", "X", "#283347", "https://twitter.com/intent/tweet", { text: title, url }],
+  ];
+  for (const [name, mark, color, base, query] of links) {
+    const address = new URL(base);
+    address.search = new URLSearchParams(query);
+    const a = make("a", "", name),
+      logo = elemen("b", mark);
+    logo.style.background = color;
+    logo.setAttribute("aria-hidden", "true");
+    a.prepend(logo);
+    a.href = address.href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    options.append(a);
+  }
+  if (typeof navigator.share === "function") {
+    const native = elemen("button", t("native8"));
+    native.prepend(elemen("b", "•••"));
+    native.onclick = async () => {
+      try {
+        await navigator.share({ title, url });
+        dialog.close();
+      } catch (e) {
+        if (e.name !== "AbortError") status.textContent = t("fallback8");
+      }
+    };
+    options.append(native);
+  }
+  if (!dialog.open) dialog.showModal();
 }

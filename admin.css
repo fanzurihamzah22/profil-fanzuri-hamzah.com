@@ -1066,3 +1066,71 @@ legend {
   margin: 12px 0;
   color: var(--ink);
 }
+#articleSum {
+  font-weight: 750;
+  color: #1554c2;
+  background: #eaf3ff;
+  border-radius: 9px;
+  padding: 6px 12px;
+  margin-left: auto;
+}
+#articlePeriod {
+  margin: 4px 0 15px;
+}
+.rank8 {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr) minmax(55px, auto);
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--soft);
+}
+.rankTitle a,
+.rankTitle span {
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ink);
+}
+.rankTitle a:hover {
+  text-decoration: underline;
+  color: var(--blue);
+}
+.rankTitle small {
+  display: block;
+  margin: 4px 0 10px;
+}
+.rank8 strong {
+  text-align: right;
+  font-size: 18px;
+}
+.track8 {
+  height: 6px;
+  background: #e9f1fa;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.track8 div {
+  height: 100%;
+  background: #285ce8;
+  border-radius: 4px;
+}
+.rank8:first-child .track8 div {
+  background: #059987;
+}
+.articleHelp {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+@media (max-width: 560px) {
+  #articleSum {
+    margin-left: 0;
+  }
+  .rank8 {
+    gap: 7px;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+  }
+  .rank8 strong {
+    font-size: 16px;
+  }
+}

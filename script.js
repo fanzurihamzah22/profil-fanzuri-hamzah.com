@@ -270,6 +270,7 @@ if (db) {
       terapkan();
     })
     .catch(console.error);
+  const screenGroup = innerWidth <= 600 ? "hp" : innerWidth <= 1024 ? "tablet" : "desktop";
   if (
     view === "work" ||
     view === "photos" ||
@@ -277,13 +278,23 @@ if (db) {
     view === "blog" ||
     view === "article"
   )
-    ambilDaftar();
+    ambilDaftar().then(async () => {
+      if (view !== "article" || loadState) return;
+      const id = new URLSearchParams(location.search).get("id")?.toLowerCase();
+      const article = daftar.find((x) => x.id === id && x.jenis === "Artikel" && x.terbit);
+      if (!article) return;
+      // Satu kali per pemuatan. Perubahan bahasa tidak menambah tayangan.
+      const { error } = await db.rpc("fh_baca_artikel", { p_id: id, p_perangkat: screenGroup });
+      if (error?.code === "PGRST202") return hitungHalaman();
+      if (error) console.warn(error.message);
+    });
   // Kategori perkiraan berdasarkan lebar layar, tanpa ID pengunjung.
-  const device = innerWidth <= 600 ? "hp" : innerWidth <= 1024 ? "tablet" : "desktop";
-  db.rpc("fh_tayang", { p_halaman: view, p_perangkat: device }).then(async ({ error }) => {
+  async function hitungHalaman() {
+    let { error } = await db.rpc("fh_tayang", { p_halaman: view, p_perangkat: screenGroup });
     if (error?.code === "PGRST202") ({ error } = await db.rpc("fh_hitung"));
     if (error) console.warn(error.message);
-  });
+  }
+  if (view !== "article") hitungHalaman();
   if (view === "contact") {
     const form = $("kirim");
     form.hidden = false;

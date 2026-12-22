@@ -36,6 +36,7 @@ const pageNames = {
   terminal: "Terminal",
   blog: "Blog",
   article: "Artikel",
+  misi: "Misi jaringan",
 };
 const deviceNames = { desktop: "Desktop", hp: "HP", tablet: "Tablet" };
 const fmt6 = (n) => Number(n).toLocaleString("id-ID");
@@ -194,10 +195,15 @@ async function grafik(items) {
   $("export").disabled = true;
   $("pages").textContent = $("devices").textContent = $("days").textContent = "Memuat…";
   $("coverage").textContent = "";
+  $("articleRows").textContent = "Memuat…";
+  $("articleSum").textContent = $("articlePeriod").textContent = "";
+  $("allArticles").hidden = true;
   try {
-    const { tren: rows, rincian: detail } = await hasil(
-      db.rpc("fh_rekap", { p_awal: first, p_akhir: today }),
-    );
+    const {
+      tren: rows,
+      rincian: detail,
+      artikel: articles,
+    } = await hasil(db.rpc("fh_rekap", { p_awal: first, p_akhir: today }));
     if (ticket !== graphVersion) return;
     const views = dataGrafik(rows, today, n),
       cv = dataGrafik(
@@ -205,7 +211,8 @@ async function grafik(items) {
         today,
         n,
       );
-    const report = { views, cv, first, today, detail };
+    const report = { views, cv, first, today, detail, articles };
+    articleRanking8(report);
     renderStats(rows, items, today);
     $("metrik").onchange = () => plot(report);
     plot(report);
@@ -215,7 +222,8 @@ async function grafik(items) {
   } catch (e) {
     if (ticket !== graphVersion) return;
     $("stats").replaceChildren();
-    $("days").textContent = "Statistik belum dapat dimuat. Periksa koneksi dan upgrade-v6.sql.";
+    $("articleRows").textContent = "Data belum tersedia.";
+    $("days").textContent = "Statistik belum dapat dimuat. Periksa koneksi dan upgrade-v8.sql.";
     $("pages").textContent = $("devices").textContent = "Data belum tersedia.";
   }
 }
@@ -319,6 +327,36 @@ async function downloadReport(report) {
   detail.mergeCells("A" + noteRow + ":E" + noteRow);
   detail.getCell("A" + noteRow).value =
     "Perangkat diperkirakan dari lebar layar. Data lama hanya masuk di Tren.";
+  if (Array.isArray(report.articles)) {
+    const articleSheet = sheet(
+      "Artikel",
+      "Tayangan per artikel sejak V8",
+      ["Judul", "Status", "Tayangan", "Hari aktif", "Terakhir (WIB)", "ID artikel"],
+      [62, 16, 15, 15, 23, 43],
+      report.articles.map((a) => [
+        String(a.judul),
+        a.terbit ? "Terbit" : "Draf",
+        Number(a.jumlah),
+        Number(a.hari_aktif),
+        a.terakhir || "—",
+        String(a.id),
+      ]),
+    );
+    articleSheet.getColumn(1).alignment = { wrapText: true, vertical: "middle" };
+    report.articles.forEach(
+      (a, i) => (articleSheet.getRow(i + 5).height = 23 * Math.ceil(a.judul.length / 46)),
+    );
+    const value = report.articles.reduce((v, a) => v + Number(a.jumlah), 0);
+    const tot = articleSheet.addRow([
+      "Total",
+      "",
+      report.articles.length
+        ? { formula: "SUM(C5:C" + articleSheet.rowCount + ")", result: value }
+        : 0,
+    ]);
+    tot.font = total.font;
+    tot.height = 25;
+  }
   const name = "Statistik-Fanzuri-" + report.first + "-" + report.today + ".xlsx";
   const blob = new Blob([await wb.xlsx.writeBuffer()], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -343,3 +381,66 @@ document.getElementById("export").onclick = async () => {
     $("export").disabled = !currentReport;
   }
 };
+
+// Data mengikuti periode grafik. Artikel dengan judul yang sama dibedakan oleh UUID.
+function articleRanking8({ articles, first, today }) {
+  const list = $("articleRows"),
+    button = $("allArticles");
+  if (!Array.isArray(articles)) {
+    list.textContent = "Jalankan upgrade-v8.sql di Supabase untuk melihat statistik artikel.";
+    return;
+  }
+  const date = (iso) =>
+    new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", dateStyle: "medium" }).format(
+      new Date(iso + "T00:00:00Z"),
+    );
+  $("articlePeriod").textContent = date(first) + " – " + date(today) + " · WIB";
+  const sum = articles.reduce((x, r) => x + Number(r.jumlah), 0);
+  $("articleSum").textContent = fmt6(sum) + " tayangan";
+  const peak = Math.max(1, Number(articles[0]?.jumlah || 0));
+  let expanded = false;
+  function update() {
+    list.replaceChildren();
+    if (!articles.length) list.textContent = "Belum ada artikel. Buat melalui Konten → + Artikel.";
+    for (const [i, row] of articles.slice(0, expanded ? articles.length : 5).entries()) {
+      const box = node6("div", "rank8"),
+        label = node6("div", "rankTitle"),
+        name = elemen(row.terbit ? "a" : "span", row.judul);
+      if (row.terbit) {
+        name.href = "artikel.html?id=" + encodeURIComponent(row.id);
+        name.target = "_blank";
+        name.rel = "noopener noreferrer";
+      }
+      name.title = row.id;
+      const track = node6("div", "track8"),
+        fill = elemen("div", "");
+      fill.style.width = (Number(row.jumlah) / peak) * 100 + "%";
+      track.append(fill);
+      label.append(
+        name,
+        elemen(
+          "small",
+          (row.terbit ? "Terbit" : "Draf") +
+            " · " +
+            fmt6(row.hari_aktif) +
+            " hari aktif" +
+            (row.terakhir ? " · Terakhir " + date(row.terakhir) : ""),
+        ),
+        track,
+      );
+      box.append(
+        elemen("small", String(i + 1).padStart(2, "0")),
+        label,
+        elemen("strong", fmt6(row.jumlah)),
+      );
+      list.append(box);
+    }
+    button.hidden = articles.length <= 5;
+    button.textContent = expanded ? "Ringkas daftar" : "Lihat semua (" + articles.length + ")";
+  }
+  button.onclick = () => {
+    expanded = !expanded;
+    update();
+  };
+  update();
+}

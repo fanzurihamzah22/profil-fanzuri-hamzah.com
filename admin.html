@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Kelola profil · Fanzuri</title>
-    <link rel="stylesheet" href="admin.css?v=7" />
+    <link rel="stylesheet" href="admin.css?v=8" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -190,6 +190,19 @@
                 </select>
               </div>
               <div id="days"></div>
+            </article>
+            <article class="card" id="articleStats">
+              <div class="chartTop">
+                <h2>Tayangan per artikel</h2>
+                <span id="articleSum"></span>
+              </div>
+              <p class="note" id="articlePeriod"></p>
+              <div id="articleRows" aria-live="polite"></div>
+              <button type="button" id="allArticles" hidden></button>
+              <p class="articleHelp">
+                Data sejak V8. Pemuatan ulang ikut dihitung. Hari aktif adalah jumlah hari ketika
+                artikel dibuka dalam periode pilihan.
+              </p>
             </article>
             <div class="distribution">
               <article class="card">
@@ -468,7 +481,7 @@
     <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="koneksi.js"></script>
-    <script src="grafik.js?v=7"></script>
+    <script src="grafik.js?v=8"></script>
     <script src="terjemahan.js"></script>
     <script src="pusat.js?v=6"></script>
     <script src="tulisan.js?v=7"></script>
