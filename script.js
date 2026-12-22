@@ -261,7 +261,10 @@ if (db) {
     })
     .catch(console.error);
   if (view === "work" || view === "photos" || view === "project") ambilDaftar();
-  db.rpc("fh_hitung").then(({ error }) => {
+  // Kategori perkiraan berdasarkan lebar layar, tanpa ID pengunjung.
+  const device = innerWidth <= 600 ? "hp" : innerWidth <= 1024 ? "tablet" : "desktop";
+  db.rpc("fh_tayang", { p_halaman: view, p_perangkat: device }).then(async ({ error }) => {
+    if (error?.code === "PGRST202") ({ error } = await db.rpc("fh_hitung"));
     if (error) console.warn(error.message);
   });
   if (view === "contact") {

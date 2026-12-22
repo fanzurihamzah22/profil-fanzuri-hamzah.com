@@ -1,7 +1,15 @@
 const $ = (id) => document.getElementById(id);
 let profilAktif,
   editId = null;
-const info = (s) => ($("status").textContent = s);
+let statusTimer;
+function info(s) {
+  clearTimeout(statusTimer);
+  $("status").textContent = s;
+  if (s && !$("panel").hidden && s !== "Memproses…")
+    statusTimer = setTimeout(() => {
+      $("status").textContent = "";
+    }, 8000);
+}
 function tab(id) {
   document.querySelectorAll("section").forEach((el) => (el.hidden = el.id !== id));
   document
@@ -9,6 +17,11 @@ function tab(id) {
     .forEach((el) => el.classList.toggle("active", el.dataset.tab === id));
   info("");
   if (id === "album") muatFoto();
+  if (id === "aktivitas") loadLog();
+  if (id === "pesan") $("notify").hidden = true;
+  if (id === "akun") showFactors().catch((e) => info(e.message));
+  collapseNav();
+  window.scrollTo(0, 0);
 }
 for (const el of document.querySelectorAll("[data-tab]")) el.onclick = () => tab(el.dataset.tab);
 for (const jenis of jenisKonten) {
@@ -84,14 +97,6 @@ function tampilkan(rows, box, tabel) {
           $("item").scrollIntoView();
         }),
       );
-    } else {
-      card.append(
-        elemen("small", new Date(r.dibuat).toLocaleString("id-ID")),
-        elemen("h2", r.nama),
-        elemen("p", r.email),
-        elemen("p", r.isi),
-      );
-      actions.append(balasEmail(r));
     }
     actions.append(
       aksi("Hapus", async () => {
@@ -109,10 +114,10 @@ function tampilkan(rows, box, tabel) {
   }
 }
 async function muat() {
-  const [items, pesan, stats] = await Promise.all([
+  const [items] = await Promise.all([
     hasil(db.from("fh_konten").select("*").order("dibuat", { ascending: false })),
-    hasil(db.from("fh_pesan").select("*").order("dibuat", { ascending: false })),
-    hasil(db.from("fh_statistik").select("*").order("hari", { ascending: false }).limit(366)),
+
+    syncMail(),
   ]);
   $("filter").onchange = () =>
     tampilkan(
@@ -121,48 +126,41 @@ async function muat() {
       "fh_konten",
     );
   $("filter").onchange();
-  tampilkan(pesan, $("inbox"), "fh_pesan");
-  const today = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Jakarta",
-  }).format(new Date());
-  $("stats").replaceChildren();
-  for (const [label, value] of [
-    ["Tayangan hari ini", stats.find((r) => r.hari === today)?.tayangan || 0],
-    ["Unduhan CV hari ini", stats.find((r) => r.hari === today)?.unduhan_cv || 0],
-    ["Konten terbit", items.filter((r) => r.terbit).length],
-    ["Pesan masuk", pesan.length],
-  ]) {
-    const card = elemen("div", label);
-    card.className = "card";
-    card.append(elemen("strong", value));
-    $("stats").append(card);
-  }
-  grafik(stats, today);
+  await grafik(items);
 }
 async function masuk() {
-  $("out").hidden = false;
+  $("login").hidden = true;
+  $("login").reset();
+  $("abortLogin").hidden = false;
+  info("");
+  if (!(await readyForAdmin())) return;
   if (!(await hasil(db.rpc("fh_is_admin")))) {
     await db.auth.signOut({ scope: "local" });
-    $("out").hidden = true;
-    throw Error("Akun tidak memiliki izin admin.");
+    $("login").hidden = true;
+    throw Error("Akun tidak memiliki izin admin. Kembali ke login.");
   }
   profilAktif = await hasil(db.from("fh_profil").select("*").single());
   isiForm($("biodata"), profilAktif);
   await muat();
-  $("login").hidden = true;
-  $("login").reset();
+  $("ownerName").textContent = profilAktif.nama;
+  $("initials").textContent = profilAktif.nama
+    .split(",")[0]
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+  $("abortLogin").hidden = true;
   $("panel").hidden = false;
   tab(location.hash === "#pesan" ? "pesan" : "ringkas");
+  startRealtime();
 }
 submit("login", async (data) => {
   await hasil(db.auth.signInWithPassword(data));
   await masuk();
 });
-$("out").onclick = async () => {
-  const { error } = await db.auth.signOut({ scope: "local" });
-  if (error) info(error.message);
-  else location.reload();
-};
+$("out").onclick = $("abortLogin").onclick = logout;
 // V5. Baris lama tanpa lampiran tetap bisa dikelola.
 let editing = null,
   saving = false;
@@ -379,7 +377,6 @@ async function mulai() {
   info("");
   if ((await hasil(db.auth.getSession())).session) await masuk();
 }
-mulai().catch((e) => info(e.message));
 
 // Satu penerima saja, tanpa header atau parameter dari input pengunjung.
 function balasEmail(row) {
@@ -567,3 +564,6 @@ submit("uploadForm", async (data, form) => {
   if (file && old) await hapusBerkas(old.path);
   await muatFoto();
 });
+
+initV6();
+mulai().catch((e) => info(e.message));

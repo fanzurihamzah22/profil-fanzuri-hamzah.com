@@ -5,18 +5,77 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Kelola profil · Fanzuri</title>
-    <link rel="stylesheet" href="admin.css?v=5" />
+    <link rel="stylesheet" href="admin.css?v=6" />
   </head>
   <body>
-    <header>
-      <strong><i>✳</i> Ruang admin</strong
-      ><a href="./" target="_blank" rel="noopener">Lihat situs ↗</a
-      ><button id="out" hidden>Keluar</button>
-    </header>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="ic-ringkas" viewBox="0 0 24 24">
+          <path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z" />
+        </symbol>
+        <symbol id="ic-profil" viewBox="0 0 24 24">
+          <path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0" />
+        </symbol>
+        <symbol id="ic-konten" viewBox="0 0 24 24">
+          <path d="M3 4h15v16H3zM7 9h7m-7 4h7m-7 4h4M21 6v12" />
+        </symbol>
+        <symbol id="ic-album" viewBox="0 0 24 24">
+          <path d="M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 5M14 9a1 1 0 1 0 2 0 1 1 0 1 0-2 0" />
+        </symbol>
+        <symbol id="ic-pesan" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7" /></symbol>
+        <symbol id="ic-aktivitas" viewBox="0 0 24 24">
+          <path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2" />
+        </symbol>
+        <symbol id="ic-akun" viewBox="0 0 24 24">
+          <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 11.5 11 14l5-5" />
+        </symbol>
+        <symbol id="ic-keluar" viewBox="0 0 24 24">
+          <path d="M9 3H4v18h5M9 12h12m-5-5 5 5-5 5" />
+        </symbol>
+        <symbol id="ic-lihat" viewBox="0 0 24 24">
+          <path d="M14 3h7v7m0-7L10 14M9 5H3v16h16v-6" />
+        </symbol>
+        <symbol id="ic-unduh" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+        </symbol>
+        <symbol id="ic-refresh" viewBox="0 0 24 24">
+          <path d="M21 10a9 9 0 0 0-16-4L3 9m0-6v6h6M3 14a9 9 0 0 0 16 4l2-3m0 6v-6h-6" />
+        </symbol>
+        <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></symbol>
+        <symbol id="ic-eye" viewBox="0 0 24 24">
+          <path d="M2 12Q12-4 22 12 12 28 2 12M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0" />
+        </symbol>
+        <symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 19v-6m7 6V5m7 14V9" /></symbol>
+        <symbol id="ic-brief" viewBox="0 0 24 24">
+          <path d="M3 7h18v13H3zM8 7V4h8v3m-13 5q9 4 18 0M12 13v3" />
+        </symbol>
+        <symbol id="ic-pc" viewBox="0 0 24 24"><path d="M2 4h20v13H2zM12 17v4m-5 0h10" /></symbol>
+        <symbol id="ic-hp" viewBox="0 0 24 24"><path d="M6 2h12v20H6zM11 18h2" /></symbol>
+        <symbol id="ic-tablet" viewBox="0 0 24 24"><path d="M4 2h16v20H4zM11 18h2" /></symbol>
+      </defs>
+    </svg>
     <main>
       <output role="status" id="status">Memeriksa koneksi…</output>
+      <button hidden id="abortLogin">Kembali ke login</button>
+      <form id="verifyLogin" hidden class="card narrow">
+        <img src="fh.svg" alt="FH" width="42" />
+        <h1>Verifikasi dua faktor</h1>
+        <p>Buka aplikasi autentikator dan masukkan kode 6 digit untuk akun ini.</p>
+        <label id="factorLabel">Pilih autentikator<select id="factor"></select></label>
+        <label
+          >Kode autentikator<input
+            id="loginCode"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            autocomplete="one-time-code"
+            maxlength="6"
+            required
+        /></label>
+        <button class="primary">Verifikasi</button>
+      </form>
       <form id="login" class="card narrow" hidden>
-        <small>PROFIL PRIBADI</small>
+        <img src="fh.svg" alt="FH" width="43" /><small>RUANG ADMIN</small>
         <h1>Masuk ke dashboard</h1>
         <label
           >Email admin<input name="email" type="email" autocomplete="username" required
@@ -28,194 +87,353 @@
             autocomplete="current-password"
             required
         /></label>
-        <button class="primary">Masuk →</button>
+        <button class="primary">Masuk →</button><a class="returnLink" href="./">Kembali ke situs</a>
       </form>
       <div id="panel" hidden>
-        <nav>
-          <button data-tab="ringkas">Ringkasan</button><button data-tab="profil">Profil & CV</button
-          ><button data-tab="konten">Konten</button><button data-tab="album">Foto Kegiatan</button
-          ><button data-tab="pesan">Pesan</button><button data-tab="akun">Akun</button>
-        </nav>
-        <section id="ringkas">
-          <h1>Ringkasan</h1>
-          <div id="stats"></div>
-          <article class="card">
-            <div class="flex">
-              <h2>Statistik situs</h2>
-              <select aria-label="Metrik" id="metrik">
-                <option value="tayangan">Tayangan</option>
-                <option value="unduhan_cv">Unduhan CV</option>
-              </select>
-              <select aria-label="Rentang waktu" id="rentang">
-                <option value="7">7 hari</option>
-                <option value="30">30 hari</option>
-                <option value="12">12 bulan</option>
-              </select>
-            </div>
-            <p>
-              Setiap pemuatan halaman publik dihitung satu kali, termasuk kunjungan berulang.
-              Unduhan CV dihitung sejak V5 ketika berkas berhasil diambil lewat tombol situs. Angka
-              ini tidak memastikan pengunjung menyimpan file. Waktu mengikuti WIB.
-            </p>
-            <div id="days"></div>
-          </article>
-        </section>
-        <section id="profil" hidden>
-          <h1>Profil & CV</h1>
-          <form id="biodata" class="card">
-            <div class="grid">
-              <label>Nama lengkap<input name="nama" maxlength="90" required /></label
-              ><label>Nama panggilan<input name="panggilan" maxlength="20" required /></label>
-              <label>Profesi<input name="profesi" required /></label
-              ><label
-                >Instagram tanpa @<input name="instagram" pattern="[A-Za-z0-9_.]{1,30}" required
-              /></label>
-            </div>
-            <label>Perkenalan<textarea name="intro" required></textarea></label
-            ><label>Tentang saya<textarea name="bio" required></textarea></label>
-            <label>Keahlian, pisahkan dengan koma<input name="keahlian" /></label>
-            <p>
-              Foto dan CV dapat dilihat publik. Maksimal 5 MB per file. Hapus informasi sensitif
-              sebelum mengunggah.
-            </p>
-            <div class="grid">
-              <label
-                >Foto baru<input
-                  type="file"
-                  id="foto"
-                  accept="image/jpeg,image/png,image/webp" /></label
-              ><label>CV baru<input type="file" id="cv" accept="application/pdf" /></label>
-            </div>
-            <label><input type="checkbox" id="resetFoto" /> Kembali ke foto bawaan</label
-            ><label><input type="checkbox" id="hapusCv" /> Hapus CV dari profil</label>
-            <button class="primary">Simpan profil</button>
-          </form>
-        </section>
-        <section id="konten" hidden>
-          <h1>Konten</h1>
-          <div class="flex filter">
-            <label
-              >Filter daftar<select id="filter">
-                <option value="">Semua kategori</option>
-              </select></label
+        <aside class="sidebar">
+          <div class="identity">
+            <img src="fh.svg" alt="" width="36" /> Fanzuri<span>.</span>
+            <button
+              id="navToggle"
+              aria-label="Menu"
+              aria-controls="navigation"
+              aria-expanded="false"
             >
-            <button id="addProject">+ Proyek</button><button id="addCert">+ Sertifikat</button>
+              <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><use href="#ic-menu" /></svg>
+            </button>
           </div>
-          <div class="grid">
-            <form id="item" class="card">
-              <h2 id="formTitle">Tambah konten</h2>
-              <label>Kategori<select name="jenis"></select></label>
-              <label>Judul atau nama instansi<input name="judul" maxlength="150" required /></label>
-              <label
-                >Periode atau tanggal<input name="periode" placeholder="Contoh 2024 – sekarang"
-              /></label>
-              <label
-                >Deskripsi atau isi artikel<textarea name="isi" rows="6" required></textarea>
-              </label>
-              <label
-                >Tautan opsional<input
-                  name="tautan"
-                  type="url"
-                  pattern="https://.+"
-                  placeholder="https://"
-              /></label>
-              <fieldset id="credential" hidden disabled>
-                <legend>Data sertifikat</legend>
+          <div id="navigation">
+            <div class="sideLabel">Ruang admin</div>
+            <nav>
+              <button data-tab="ringkas">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                  <use href="#ic-ringkas" /></svg
+                >Ringkasan</button
+              ><button data-tab="profil">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                  <use href="#ic-profil" /></svg
+                >Profil & CV</button
+              ><button data-tab="konten">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                  <use href="#ic-konten" /></svg
+                >Konten</button
+              ><button data-tab="album">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                  <use href="#ic-album" /></svg
+                >Foto kegiatan</button
+              ><button data-tab="pesan">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                  <use href="#ic-pesan" /></svg
+                >Pesan<span hidden id="badge"></span></button
+              ><button data-tab="aktivitas">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                  <use href="#ic-aktivitas" /></svg
+                >Aktivitas</button
+              ><button data-tab="akun">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><use href="#ic-akun" /></svg
+                >Keamanan
+              </button>
+            </nav>
+            <div class="sideEnd">
+              <a href="./" target="_blank" rel="noopener"
+                ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                  <use href="#ic-lihat" />
+                </svg>
+                Lihat situs</a
+              >
+              <button id="out">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                  <use href="#ic-keluar" />
+                </svg>
+                Keluar
+              </button>
+            </div>
+          </div>
+        </aside>
+        <div class="desk">
+          <header>
+            <div class="headLeft">
+              <span id="today"></span><span id="connect" role="status">Menghubungkan</span>
+            </div>
+            <div class="owner">
+              <span id="ownerName"></span><span class="avatar" id="initials">FH</span>
+            </div>
+          </header>
+          <button hidden id="notify" aria-live="polite"></button>
+          <section id="ringkas">
+            <div class="toolbar">
+              <h1>Ringkasan</h1>
+              <button id="refresh" aria-label="Perbarui data" title="Perbarui data">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                  <use href="#ic-refresh" />
+                </svg>
+              </button>
+              <button class="primary" id="export" disabled>
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                  <use href="#ic-unduh" />
+                </svg>
+                Ekspor Excel
+              </button>
+            </div>
+            <div id="stats"></div>
+            <article class="card chartCard">
+              <div class="chartTop">
+                <h2>Statistik situs</h2>
+                <select id="metrik" aria-label="Metrik">
+                  <option value="tayangan">Tayangan</option>
+                  <option value="unduhan_cv">Unduhan CV</option>
+                </select>
+                <select id="rentang" aria-label="Periode laporan">
+                  <option value="7">7 hari</option>
+                  <option value="30">30 hari</option>
+                  <option value="12">12 bulan</option>
+                </select>
+              </div>
+              <div id="days"></div>
+            </article>
+            <div class="distribution">
+              <article class="card">
+                <h2>Tayangan per halaman</h2>
+                <div id="pages"></div>
+              </article>
+              <article class="card">
+                <h2>Perangkat</h2>
+                <div id="devices"></div>
+              </article>
+            </div>
+            <p class="note" id="coverage"></p>
+            <details class="card">
+              <summary>Cara membaca angka</summary>
+              <p>
+                Tayangan menghitung pemuatan halaman, termasuk kunjungan berulang. Unduhan CV mulai
+                dihitung di V5 saat browser mengambil PDF. Rincian halaman dan perangkat tersedia
+                sejak V6 untuk periode yang dipilih, termasuk bila grafik menampilkan unduhan CV.
+              </p>
+              <p>
+                Perangkat diperkirakan dari lebar tampilan saat halaman dibuka. HP hingga 600
+                piksel, tablet hingga 1.024 piksel, dan desktop di atasnya. Angka ini dapat
+                dipengaruhi bot, jaringan, dan ukuran jendela browser.
+              </p>
+            </details>
+          </section>
+          <section id="profil" hidden>
+            <h1>Profil & CV</h1>
+            <form id="biodata" class="card">
+              <div class="grid">
+                <label>Nama lengkap<input name="nama" maxlength="90" required /></label
+                ><label>Nama panggilan<input name="panggilan" maxlength="20" required /></label>
+                <label>Profesi<input name="profesi" required /></label
+                ><label
+                  >Instagram tanpa @<input name="instagram" pattern="[A-Za-z0-9_.]{1,30}" required
+                /></label>
+              </div>
+              <label>Perkenalan<textarea name="intro" required></textarea></label
+              ><label>Tentang saya<textarea name="bio" required></textarea></label>
+              <label>Keahlian, pisahkan dengan koma<input name="keahlian" /></label>
+              <p>
+                Foto dan CV dapat dilihat publik. Maksimal 5 MB per file. Hapus informasi sensitif
+                sebelum mengunggah.
+              </p>
+              <div class="grid">
                 <label
-                  >Penerbit<input
-                    name="penerbit"
-                    maxlength="150"
-                    placeholder="Nama lembaga penerbit"
+                  >Foto baru<input
+                    type="file"
+                    id="foto"
+                    accept="image/jpeg,image/png,image/webp" /></label
+                ><label>CV baru<input type="file" id="cv" accept="application/pdf" /></label>
+              </div>
+              <label><input type="checkbox" id="resetFoto" /> Kembali ke foto bawaan</label
+              ><label><input type="checkbox" id="hapusCv" /> Hapus CV dari profil</label>
+              <button class="primary">Simpan profil</button>
+            </form>
+          </section>
+          <section id="konten" hidden>
+            <h1>Konten</h1>
+            <div class="flex filter">
+              <label
+                >Filter daftar<select id="filter">
+                  <option value="">Semua kategori</option>
+                </select></label
+              >
+              <button id="addProject">+ Proyek</button><button id="addCert">+ Sertifikat</button>
+            </div>
+            <div class="grid">
+              <form id="item" class="card">
+                <h2 id="formTitle">Tambah konten</h2>
+                <label>Kategori<select name="jenis"></select></label>
+                <label
+                  >Judul atau nama instansi<input name="judul" maxlength="150" required
                 /></label>
                 <label
-                  >Nomor kredensial publik (opsional)<input name="nomor" maxlength="120"
+                  >Periode atau tanggal<input name="periode" placeholder="Contoh 2024 – sekarang"
                 /></label>
-                <label>Berlaku sampai (opsional)<input type="date" name="berlaku" /></label>
                 <label
-                  >URL verifikasi resmi<input
+                  >Deskripsi atau isi artikel<textarea name="isi" rows="6" required></textarea>
+                </label>
+                <label
+                  >Tautan opsional<input
+                    name="tautan"
                     type="url"
-                    name="verifikasi"
                     pattern="https://.+"
                     placeholder="https://"
                 /></label>
-              </fieldset>
-              <fieldset id="project" hidden disabled>
-                <legend>Data proyek</legend>
+                <fieldset id="credential" hidden disabled>
+                  <legend>Data sertifikat</legend>
+                  <label
+                    >Penerbit<input
+                      name="penerbit"
+                      maxlength="150"
+                      placeholder="Nama lembaga penerbit"
+                  /></label>
+                  <label
+                    >Nomor kredensial publik (opsional)<input name="nomor" maxlength="120"
+                  /></label>
+                  <label>Berlaku sampai (opsional)<input type="date" name="berlaku" /></label>
+                  <label
+                    >URL verifikasi resmi<input
+                      type="url"
+                      name="verifikasi"
+                      pattern="https://.+"
+                      placeholder="https://"
+                  /></label>
+                </fieldset>
+                <fieldset id="project" hidden disabled>
+                  <legend>Data proyek</legend>
+                  <label
+                    >Teknologi, pisahkan dengan koma<input
+                      name="teknologi"
+                      maxlength="400"
+                      placeholder="VLAN, MikroTik, OSPF"
+                  /></label>
+                  <p>Gunakan deskripsi untuk menjelaskan masalah, peranmu, solusi dan hasil.</p>
+                </fieldset>
+                <fieldset id="docs" hidden disabled>
+                  <legend>Lampiran</legend>
+                  <div id="oldDocs"></div>
+                  <p id="fileHelp"></p>
+                  <input id="newDocs" type="file" aria-label="Lampiran baru" />
+                  <p id="picked"></p>
+                  <p>
+                    Samarkan data pribadi dan jaringan internal. Lampiran terbit dapat diunduh siapa
+                    pun.
+                  </p>
+                </fieldset>
+                <label><input type="checkbox" name="terbit" /> Tampilkan di situs publik</label>
+                <div class="flex">
+                  <button class="primary">Simpan</button><button type="reset">Batal</button>
+                </div>
+              </form>
+              <div id="list"></div>
+            </div>
+          </section>
+          <section id="album" hidden>
+            <h1>Foto Kegiatan</h1>
+            <div class="grid">
+              <form class="card" id="uploadForm">
+                <h2 id="photoTitle">Tambah foto</h2>
+                <label>Judul kegiatan<input name="judul" required maxlength="150" /></label>
+                <label>Tanggal kegiatan<input name="tanggal" type="date" required /></label>
+                <label>Keterangan<textarea name="isi" maxlength="2000"></textarea></label>
                 <label
-                  >Teknologi, pisahkan dengan koma<input
-                    name="teknologi"
-                    maxlength="400"
-                    placeholder="VLAN, MikroTik, OSPF"
+                  >Foto JPG, PNG atau WebP (maks. 5 MB)<input
+                    id="gambar"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
                 /></label>
-                <p>Gunakan deskripsi untuk menjelaskan masalah, peranmu, solusi dan hasil.</p>
-              </fieldset>
-              <fieldset id="docs" hidden disabled>
-                <legend>Lampiran</legend>
-                <div id="oldDocs"></div>
-                <p id="fileHelp"></p>
-                <input id="newDocs" type="file" aria-label="Lampiran baru" />
-                <p id="picked"></p>
+                <p id="fileNote">Pilih foto yang boleh dipublikasikan.</p>
+                <label><input type="checkbox" name="terbit" /> Tampilkan di galeri publik</label>
+                <div class="flex">
+                  <button class="primary">Simpan foto</button><button type="reset">Batal</button>
+                </div>
+              </form>
+              <div id="albumList"></div>
+            </div>
+          </section>
+          <section id="pesan" hidden>
+            <div class="toolbar">
+              <h1>Pesan masuk</h1>
+              <button id="refreshMail">Perbarui</button>
+            </div>
+            <div class="mailBar">
+              <input
+                type="search"
+                id="searchMail"
+                placeholder="Cari nama, email, atau isi pesan"
+                aria-label="Cari pesan"
+              />
+              <select id="mailFilter" aria-label="Status pesan">
+                <option value="">Semua status</option>
+                <option value="baru">Belum dibaca</option>
+                <option value="dibaca">Dibaca</option>
+                <option value="dibalas">Dibalas</option>
+                <option value="lama">Sebelum V6</option>
+              </select>
+            </div>
+            <p id="mailCount"></p>
+            <div id="inbox"></div>
+          </section>
+          <section id="aktivitas" hidden>
+            <div class="toolbar">
+              <h1>Aktivitas admin</h1>
+              <button id="refreshLog">Perbarui</button>
+            </div>
+            <p class="note">
+              Perubahan sejak V6, diurutkan dari yang terbaru. Waktu ditampilkan dalam WIB.
+              Identitas ditampilkan sebagai potongan ID.
+            </p>
+            <div id="history" class="card"></div>
+            <button hidden id="moreLog">Tampilkan lagi</button>
+          </section>
+          <section id="akun" hidden>
+            <h1>Keamanan akun</h1>
+            <article class="card">
+              <h2>Autentikasi dua faktor</h2>
+              <p id="mfaInfo"></p>
+              <button id="enroll" class="primary" hidden>Siapkan autentikator</button>
+              <form id="confirmEnroll" hidden>
                 <p>
-                  Samarkan data pribadi dan jaringan internal. Lampiran terbit dapat diunduh siapa
-                  pun.
+                  Pindai QR ini dengan Google Authenticator atau aplikasi TOTP lain. Jangan bagikan
+                  gambar ini. Pastikan kamu tetap dapat mengakses akun pemilik proyek Supabase untuk
+                  pemulihan.
                 </p>
-              </fieldset>
-              <label><input type="checkbox" name="terbit" /> Tampilkan di situs publik</label>
-              <div class="flex">
-                <button class="primary">Simpan</button><button type="reset">Batal</button>
-              </div>
-            </form>
-            <div id="list"></div>
-          </div>
-        </section>
-        <section id="album" hidden>
-          <h1>Foto Kegiatan</h1>
-          <div class="grid">
-            <form class="card" id="uploadForm">
-              <h2 id="photoTitle">Tambah foto</h2>
-              <label>Judul kegiatan<input name="judul" required maxlength="150" /></label>
-              <label>Tanggal kegiatan<input name="tanggal" type="date" required /></label>
-              <label>Keterangan<textarea name="isi" maxlength="2000"></textarea></label>
+                <img id="qr" alt="QR untuk aplikasi autentikator" width="224" height="224" />
+                <label
+                  >Kode 6 digit<input
+                    id="enrollCode"
+                    inputmode="numeric"
+                    pattern="[0-9]{6}"
+                    maxlength="6"
+                    required
+                    autocomplete="one-time-code"
+                /></label>
+                <div class="flex">
+                  <button class="primary">Aktifkan 2FA</button
+                  ><button id="cancelEnroll" type="button">Batal</button>
+                </div>
+              </form>
+              <div id="factorList"></div>
+            </article>
+            <form id="password" class="card">
               <label
-                >Foto JPG, PNG atau WebP (maks. 5 MB)<input
-                  id="gambar"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                >Kata sandi baru (minimal 12 karakter)<input
+                  name="baru"
+                  type="password"
+                  autocomplete="new-password"
                   required
-              /></label>
-              <p id="fileNote">Pilih foto yang boleh dipublikasikan.</p>
-              <label><input type="checkbox" name="terbit" /> Tampilkan di galeri publik</label>
-              <div class="flex">
-                <button class="primary">Simpan foto</button><button type="reset">Batal</button>
-              </div>
+                  minlength="12" /></label
+              ><button class="primary">Ubah kata sandi</button>
             </form>
-            <div id="albumList"></div>
-          </div>
-        </section>
-        <section id="pesan" hidden>
-          <h1>Pesan masuk</h1>
-          <div id="inbox"></div>
-        </section>
-        <section id="akun" hidden>
-          <h1>Keamanan akun</h1>
-          <form id="password" class="card">
-            <label
-              >Kata sandi baru (minimal 12 karakter)<input
-                name="baru"
-                type="password"
-                autocomplete="new-password"
-                required
-                minlength="12" /></label
-            ><button class="primary">Ubah kata sandi</button>
-          </form>
-        </section>
+          </section>
+        </div>
       </div>
     </main>
     <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="koneksi.js"></script>
-    <script src="grafik.js?v=5"></script>
+    <script src="grafik.js?v=6"></script>
     <script src="terjemahan.js"></script>
-    <script src="admin.js?v=5"></script>
+    <script src="pusat.js?v=6"></script>
+    <script src="admin.js?v=6"></script>
   </body>
 </html>
