@@ -1,3 +1,7 @@
+Object.assign(kata, {
+  kabel: ["Bengkel kabel", "Cable workshop", "Kabelwerkstatt"],
+  wireTab: ["Kabel", "Cables", "Kabel"],
+});
 const view = document.querySelector("main").dataset.view;
 let loadState = db ? "loading" : "loadError";
 const oldAnchors = {
@@ -258,11 +262,13 @@ $("bahasa").onchange = (e) => {
     localStorage.setItem("fh-lang", lang);
   } catch {}
   terapkan();
+  if (view === "kabel") bengkel.render();
 };
 $("foto")?.addEventListener("error", () => {
   if ($("foto").getAttribute("src") !== "foto.jpg") $("foto").src = "foto.jpg";
 });
 terapkan();
+if (view === "kabel") bengkel.render();
 if (db) {
   hasil(db.from("fh_profil").select("*").eq("id", 1).single())
     .then((p) => {
@@ -290,7 +296,10 @@ if (db) {
     });
   // Kategori perkiraan berdasarkan lebar layar, tanpa ID pengunjung.
   async function hitungHalaman() {
-    let { error } = await db.rpc("fh_tayang", { p_halaman: view, p_perangkat: screenGroup });
+    let { error } = await db.rpc("fh_tayang", {
+      p_halaman: view === "kabel" ? "lab" : view,
+      p_perangkat: screenGroup,
+    });
     if (error?.code === "PGRST202") ({ error } = await db.rpc("fh_hitung"));
     if (error) console.warn(error.message);
   }
