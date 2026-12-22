@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Kelola profil · Fanzuri</title>
-    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="admin.css?v=3" />
   </head>
   <body>
     <header>
@@ -39,6 +39,7 @@
           <button data-tab="ringkas">Ringkasan</button
           ><button data-tab="profil">Profil & CV</button
           ><button data-tab="konten">Konten</button
+          ><button data-tab="album">Foto Kegiatan</button
           ><button data-tab="pesan">Pesan</button
           ><button data-tab="akun">Akun</button>
         </nav>
@@ -155,6 +156,40 @@
             <div id="list"></div>
           </div>
         </section>
+        <section id="album" hidden>
+          <h1>Foto Kegiatan</h1>
+          <div class="grid">
+            <form class="card" id="uploadForm">
+              <h2 id="photoTitle">Tambah foto</h2>
+              <label
+                >Judul kegiatan<input name="judul" required maxlength="150"
+              /></label>
+              <label
+                >Tanggal kegiatan<input name="tanggal" type="date" required
+              /></label>
+              <label
+                >Keterangan<textarea name="isi" maxlength="2000"></textarea>
+              </label>
+              <label
+                >Foto JPG, PNG atau WebP (maks. 5 MB)<input
+                  id="gambar"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  required
+              /></label>
+              <p id="fileNote">Pilih foto yang boleh dipublikasikan.</p>
+              <label
+                ><input type="checkbox" name="terbit" /> Tampilkan di galeri
+                publik</label
+              >
+              <div class="flex">
+                <button class="primary">Simpan foto</button
+                ><button type="reset">Batal</button>
+              </div>
+            </form>
+            <div id="albumList"></div>
+          </div>
+        </section>
         <section id="pesan" hidden>
           <h1>Pesan masuk</h1>
           <div id="inbox"></div>
@@ -179,6 +214,6 @@
     <script src="koneksi.js"></script>
     <script src="grafik.js"></script>
     <script src="terjemahan.js"></script>
-    <script src="admin.js"></script>
+    <script src="admin.js?v=3"></script>
   </body>
 </html>

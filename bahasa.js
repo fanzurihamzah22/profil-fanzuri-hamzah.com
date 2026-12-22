@@ -66,6 +66,31 @@ const kata = {
   Portofolio: ["Portofolio", "Portfolio", "Portfolio"],
   Artikel: ["Artikel", "Articles", "Artikel"],
 };
+Object.assign(kata, {
+  photos: ["Foto Kegiatan", "Activity photos", "Fotogalerie"],
+  loading: ["Memuat…", "Loading…", "Wird geladen…"],
+  empty: [
+    "Belum ada konten yang diterbitkan.",
+    "Nothing published yet.",
+    "Noch keine Einträge veröffentlicht.",
+  ],
+  noPhotos: [
+    "Belum ada foto yang diterbitkan.",
+    "No photos published yet.",
+    "Noch keine Fotos veröffentlicht.",
+  ],
+  loadError: [
+    "Gagal memuat data. Muat ulang untuk mencoba lagi.",
+    "Unable to load. Reload to retry.",
+    "Laden fehlgeschlagen. Bitte neu laden.",
+  ],
+  close: ["Tutup", "Close", "Schließen"],
+  photoError: [
+    "Foto tidak tersedia",
+    "Image unavailable",
+    "Foto nicht verfügbar",
+  ],
+});
 const t = (key) => kata[key][bahasa.indexOf(lang)];
 function lokal(row, fields) {
   const next = { ...row };
@@ -85,17 +110,14 @@ function terapkan() {
     { id: "Bahasa", en: "Language", de: "Sprache" }[lang],
   );
   for (const [sel, key] of Object.entries({
-    'nav a[href="#beranda"]': "home",
-    'nav a[href="#tentang"]': "about",
-    'nav a[href="#kontak"]': "contact",
     "#beranda .eyebrow": "personal",
     "#beranda h1": "hello",
-    '#beranda a[href="#kontak"]': "reach",
-    '#beranda a[href="#tentang"]': "about",
+    '#beranda a[href="kontak.html"]': "reach",
+    '#beranda a[href="karya.html"]': "work",
     "#tentang .eyebrow": "more",
     "#tentang h2": "about",
     "#kontak .eyebrow": "contact",
-    "#kontak h2": "chat",
+    "#kontak h1": "chat",
     "#pesan": "invite",
     "#copy": "copy",
     "#kirim h3": "private",
@@ -107,16 +129,44 @@ function terapkan() {
     "footer a": "top",
   })) {
     const node = document.querySelector(sel);
+    if (!node) continue;
     const txt = [...node.childNodes].find(
       (n) => n.nodeType === 3 && n.textContent.trim(),
     );
     if (txt) txt.textContent = t(key);
   }
   const out = document.querySelector("#kirim output");
-  if (out.dataset.key) out.textContent = t(out.dataset.key);
-  document.querySelector('nav a[href="#koleksi"]')?.remove();
-  $("koleksi").replaceChildren();
-  $("cvLink")?.remove();
-  if (publik) profil(lokal(publik, ["profesi", "intro", "bio", "keahlian"]));
-  koleksi(daftar.map((r) => lokal(r, ["judul", "periode", "isi"])));
+  if (out?.dataset.key) out.textContent = t(out.dataset.key);
+
+  document
+    .querySelectorAll("nav [data-page]")
+    .forEach((a) => (a.textContent = t(a.dataset.page)));
+  const p = lokal(publik, ["profesi", "intro", "bio", "keahlian"]);
+  if (view === "about") {
+    $("cvLink")?.remove();
+    profil(p);
+  } else document.title = t(view) + " | " + p.nama;
+  $("author").textContent = "© " + p.nama;
+  $("logo").textContent = p.panggilan + ".";
+  username = p.instagram;
+  $("edit").href = "https://www.instagram.com/" + username + "/";
+  if ($("mail")) {
+    $("mail").href = $("edit").href;
+    $("mail").textContent = "@" + username + " ↗";
+  }
+  if (document.querySelector(".pageHead")) {
+    document.querySelector(".pageHead h1").textContent = t(view);
+    document.querySelector(".pageHead .eyebrow").textContent = p.nama;
+  }
+  if (view === "work" || view === "photos") {
+    const box = $(view === "work" ? "koleksi" : "galeri");
+    box.replaceChildren();
+    if (loadState || !daftar.length)
+      box.append(
+        elemen("p", t(loadState || (view === "work" ? "empty" : "noPhotos"))),
+      );
+    else if (view === "work")
+      koleksi(daftar.map((r) => lokal(r, ["judul", "periode", "isi"])));
+    else tampilFoto(daftar.map((r) => lokal(r, ["judul", "isi"])));
+  }
 }

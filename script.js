@@ -1,25 +1,24 @@
+const view = document.querySelector("main").dataset.view;
+let loadState = db ? "loading" : "loadError";
+const oldAnchors = {
+  "#koleksi": "karya.html",
+  "#kontak": "kontak.html",
+  "#kirim": "kontak.html#kirim",
+};
+if (view === "about" && oldAnchors[location.hash])
+  location.replace(oldAnchors[location.hash]);
 let username = "fanzurihamzah22";
 const $ = (id) => document.getElementById(id);
-$("copy").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(username);
-    $("copy").textContent = t("done");
-    setTimeout(() => ($("copy").textContent = t("copy")), 1800);
-  } catch {
-    prompt(t("copy"), username);
-  }
-};
-document.addEventListener("scroll", () => {
-  let current = "beranda";
-  for (const s of document.querySelectorAll("section"))
-    if (s.getBoundingClientRect().top < innerHeight * 0.5)
-      current = s.closest("#koleksi") ? "koleksi" : s.id;
-  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2)
-    current = "kontak";
-  for (const a of document.querySelectorAll("nav a"))
-    a.classList.toggle("active", a.hash === "#" + current);
-});
-
+if ($("copy"))
+  $("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(username);
+      $("copy").textContent = t("done");
+      setTimeout(() => ($("copy").textContent = t("copy")), 1800);
+    } catch {
+      prompt(t("copy"), username);
+    }
+  };
 function profil(p) {
   username = p.instagram;
   document.title = p.nama + " | " + p.profesi;
@@ -37,9 +36,8 @@ function profil(p) {
       .filter(Boolean)
       .map((x) => elemen("span", x)),
   );
-  $("mail").href = $("edit").href =
+  $("edit").href =
     "https://www.instagram.com/" + username + "/";
-  $("mail").textContent = "@" + username + " ↗";
   if (p.cv) {
     const a = elemen("a", t("cv"));
     a.className = "btn";
@@ -52,7 +50,7 @@ function profil(p) {
   Object.assign(meta.mainEntity, {
     name: p.nama,
     jobTitle: p.profesi,
-    sameAs: [$("mail").href],
+    sameAs: [$("edit").href],
   });
   schema.textContent = JSON.stringify(meta);
   document.querySelector("meta[name=description]").content = p.intro;
@@ -81,17 +79,10 @@ function koleksi(rows) {
     }
     $("koleksi").append(block);
   }
-  if (rows.length) {
-    const a = elemen("a", t("work"));
-    a.href = "#koleksi";
-    document
-      .querySelector("nav")
-      .insertBefore(a, document.querySelector("nav").lastElementChild);
-  }
 }
 const isiAwal = {
-  intro: $("intro").textContent.trim(),
-  bio: $("bio").textContent.trim(),
+  intro: $("intro")?.textContent.trim(),
+  bio: $("bio")?.textContent.trim(),
   keahlian: "Routing, Switching, Keamanan jaringan",
   nama: "Fanzuri Hamzah, S.Kom",
   panggilan: "Fanzuri",
@@ -129,54 +120,128 @@ if (db) {
       terapkan();
     })
     .catch(console.error);
-  hasil(
-    db
-      .from("fh_konten")
-      .select("*")
-      .eq("terbit", true)
-      .order("dibuat", { ascending: false }),
-  )
-    .then((rows) => {
-      daftar = rows;
-      terapkan();
-    })
-    .catch(console.error);
+  if (view === "work" || view === "photos") ambilDaftar();
   db.rpc("fh_hitung").then(({ error }) => {
     if (error) console.warn(error.message);
   });
-  const form = $("kirim");
-  form.hidden = false;
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const v = Object.fromEntries(new FormData(form)),
-      status = form.querySelector("output"),
-      btn = form.querySelector("button");
-    btn.disabled = true;
-    const report = (key) => {
-      status.dataset.key = key;
-      status.textContent = t(key);
+  if (view === "contact") {
+    const form = $("kirim");
+    form.hidden = false;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(form)),
+        status = form.querySelector("output"),
+        btn = form.querySelector("button");
+      btn.disabled = true;
+      const report = (key) => {
+        status.dataset.key = key;
+        status.textContent = t(key);
+      };
+      report("sending");
+      try {
+        await hasil(
+          db.rpc("fh_kirim", {
+            p_nama: v.nama.trim(),
+            p_email: v.email.trim(),
+            p_isi: v.isi.trim(),
+          }),
+        );
+        form.reset();
+        report("sent");
+      } catch (err) {
+        report(
+          err.code === "P0001"
+            ? err.message.includes("Tunggu")
+              ? "wait"
+              : "check"
+            : "failed",
+        );
+      } finally {
+        btn.disabled = false;
+      }
     };
-    report("sending");
-    try {
-      await hasil(
-        db.rpc("fh_kirim", {
-          p_nama: v.nama.trim(),
-          p_email: v.email.trim(),
-          p_isi: v.isi.trim(),
+  }
+}
+
+async function ambilDaftar() {
+  const foto = view === "photos";
+  try {
+    daftar = await hasil(
+      db
+        .from(foto ? "fh_galeri" : "fh_konten")
+        .select("*")
+        .eq("terbit", true)
+        .order(foto ? "tanggal" : "dibuat", { ascending: false }),
+    );
+    loadState = "";
+  } catch {
+    loadState = "loadError";
+  }
+  terapkan();
+}
+let observer;
+const cacheFoto = new Map();
+async function fotoURL(path) {
+  if (!cacheFoto.has(path))
+    cacheFoto.set(
+      path,
+      hasil(db.storage.from("fh-kegiatan").download(path))
+        .then((blob) => URL.createObjectURL(blob))
+        .catch((err) => {
+          cacheFoto.delete(path);
+          throw err;
         }),
-      );
-      form.reset();
-      report("sent");
-    } catch (err) {
-      report(
-        err.code === "P0001"
-          ? err.message.includes("Tunggu")
-            ? "wait"
-            : "check"
-          : "failed",
-      );
-    } finally {
-      btn.disabled = false;
-    }
+    );
+  return cacheFoto.get(path);
+}
+function tampilFoto(rows) {
+  const dlg = $("viewer");
+  $("closePhoto").setAttribute("aria-label", t("close"));
+  $("closePhoto").onclick = () => dlg.close();
+  dlg.onclick = (e) => {
+    if (e.target === dlg) dlg.close();
   };
+  observer?.disconnect();
+  async function load(button) {
+    const img = button.querySelector("img");
+    try {
+      img.src = await fotoURL(button.dataset.path);
+      button.disabled = false;
+    } catch {
+      img.alt = t("photoError");
+    }
+  }
+  if ("IntersectionObserver" in window)
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            observer.unobserve(entry.target);
+            load(entry.target);
+          }
+      },
+      { rootMargin: "300px" },
+    );
+  for (const row of rows) {
+    const card = elemen("button", ""),
+      img = document.createElement("img");
+    card.disabled = true;
+    card.dataset.path = row.path;
+    img.alt = row.judul;
+    const date = new Intl.DateTimeFormat(lang, {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }).format(new Date(row.tanggal + "T00:00:00Z"));
+    card.append(img, elemen("small", date), elemen("strong", row.judul));
+    card.onclick = () => {
+      $("fullPhoto").src = img.src;
+      $("fullPhoto").alt = row.judul;
+      $("caption").textContent = row.judul;
+      $("desc").textContent = row.isi;
+      dlg.showModal();
+    };
+    $("galeri").append(card);
+    if (observer) observer.observe(card);
+    else load(card);
+  }
 }

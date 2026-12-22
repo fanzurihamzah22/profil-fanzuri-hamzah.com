@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta
+      name="google-site-verification"
+      content="MYKv7c0CIXkbifsJovWJve5NFtlEO4J4YJapOtggn0E"
+    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kontak | Fanzuri Hamzah</title>
+    <meta
+      name="description"
+      content="Hubungi Fanzuri Hamzah melalui Instagram atau formulir pesan pribadi."
+    />
+    <link
+      rel="canonical"
+      href="https://fanzurihamzah22.github.io/profil-fanzuri-hamzah.com/kontak.html"
+    />
+    <meta name="robots" content="index,follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Kontak | Fanzuri Hamzah" />
+    <meta
+      property="og:description"
+      content="Hubungi Fanzuri Hamzah melalui Instagram atau formulir pesan pribadi."
+    />
+    <meta
+      property="og:url"
+      content="https://fanzurihamzah22.github.io/profil-fanzuri-hamzah.com/kontak.html"
+    />
+
+    <link rel="stylesheet" href="style.css?v=3" />
+  </head>
+  <body id="atas">
+    <header>
+      <a class="brand" href="./"
+        ><svg
+          class="star"
+          viewBox="0 0 40 40"
+          stroke="currentColor"
+          stroke-width="7"
+        >
+          <path d="M20 0V40M0 20H40M6 6L34 34M6 34L34 6" /></svg
+        ><span id="logo">Fanzuri.</span></a
+      >
+      <nav>
+        <a href="./" data-page="about">Tentang Saya</a
+        ><a href="karya.html" data-page="work">Karya &amp; Riwayat</a
+        ><a href="kegiatan.html" data-page="photos">Foto Kegiatan</a
+        ><a
+          href="kontak.html"
+          data-page="contact"
+          class="active"
+          aria-current="page"
+          >Kontak</a
+        >
+      </nav>
+      <select id="bahasa" aria-label="Bahasa">
+        <option value="id">🇮🇩 ID</option>
+        <option value="en">🇬🇧 EN</option>
+        <option value="de">🇩🇪 DE</option>
+      </select>
+      <a
+        class="btn"
+        id="edit"
+        href="https://www.instagram.com/fanzurihamzah22/"
+        target="_blank"
+        rel="noopener"
+        >Instagram ↗</a
+      >
+    </header>
+    <main data-view="contact">
+      <section id="kontak">
+        <div>
+          <div class="eyebrow">Kontak</div>
+          <h1>Mari ngobrol!</h1>
+        </div>
+        <div>
+          <p id="pesan">
+            Ingin berkenalan atau berdiskusi seputar jaringan komputer? Hubungi
+            saya lewat Instagram.
+          </p>
+          <div class="row">
+            <a
+              class="btn primary"
+              id="mail"
+              href="https://www.instagram.com/fanzurihamzah22/"
+              target="_blank"
+              rel="noopener"
+              >@fanzurihamzah22 ↗</a
+            ><button id="copy">Salin username</button>
+          </div>
+        </div>
+      </section>
+      <form id="kirim" hidden>
+        <h3>Kirim pesan pribadi</h3>
+        <label>Nama<input name="nama" required maxlength="80" /></label>
+        <label
+          >Email balasan<input
+            type="email"
+            name="email"
+            required
+            maxlength="254"
+        /></label>
+        <label
+          >Pesan<textarea required name="isi" maxlength="2000"></textarea>
+        </label>
+        <p>
+          Nama, email, dan pesan disimpan untuk dibaca oleh pengelola situs.
+        </p>
+        <button class="primary">Kirim pesan ↗</button
+        ><output role="status"></output>
+      </form>
+    </main>
+    <footer>
+      <span id="author">© Fanzuri Hamzah, S.Kom</span
+      ><a href="#atas">Kembali ke atas ↑</a>
+    </footer>
+    <script src="config.js"></script>
+    <script src="supabase.js"></script>
+    <script src="koneksi.js"></script>
+    <script src="bahasa.js?v=3"></script>
+    <script src="script.js?v=3"></script>
+  </body>
+</html>

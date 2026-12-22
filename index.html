@@ -44,11 +44,11 @@
         }
       }
     </script>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=3" />
   </head>
-  <body>
+  <body id="atas">
     <header>
-      <a class="brand" href="#beranda"
+      <a class="brand" href="./"
         ><svg
           class="star"
           viewBox="0 0 40 40"
@@ -59,8 +59,11 @@
         ><span id="logo">Fanzuri.</span></a
       >
       <nav>
-        <a href="#beranda" class="active">Beranda</a
-        ><a href="#tentang">Tentang Saya</a><a href="#kontak">Kontak</a>
+        <a href="./" data-page="about" class="active" aria-current="page"
+          >Tentang Saya</a
+        ><a href="karya.html" data-page="work">Karya &amp; Riwayat</a
+        ><a href="kegiatan.html" data-page="photos">Foto Kegiatan</a
+        ><a href="kontak.html" data-page="contact">Kontak</a>
       </nav>
       <select id="bahasa" aria-label="Bahasa">
         <option value="id">🇮🇩 ID</option>
@@ -76,7 +79,7 @@
         >Instagram ↗</a
       >
     </header>
-    <main>
+    <main data-view="about">
       <section id="beranda">
         <div>
           <div class="eyebrow">Profil pribadi</div>
@@ -97,7 +100,7 @@
             yang aman, dan komunikasi yang lancar.
           </p>
           <div class="row">
-            <a class="btn primary" href="#kontak"
+            <a class="btn primary" href="kontak.html"
               >Hubungi saya
               <svg
                 viewBox="0 0 24 24"
@@ -106,8 +109,8 @@
                 fill="none"
               >
                 <path d="M5 19L19 5M6 5H19V18" /></svg></a
-            ><a class="btn" href="#tentang"
-              >Tentang saya
+            ><a class="btn" href="karya.html"
+              >Karya &amp; Riwayat
               <svg
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -164,57 +167,15 @@
           </div>
         </section>
       </div>
-      <div id="koleksi"></div>
-      <section id="kontak">
-        <div>
-          <div class="eyebrow">Kontak</div>
-          <h2>Mari ngobrol!</h2>
-        </div>
-        <div>
-          <p id="pesan">
-            Ingin berkenalan atau berdiskusi seputar jaringan komputer? Hubungi
-            saya lewat Instagram.
-          </p>
-          <div class="row">
-            <a
-              class="btn primary"
-              id="mail"
-              href="https://www.instagram.com/fanzurihamzah22/"
-              target="_blank"
-              rel="noopener"
-              >@fanzurihamzah22 ↗</a
-            ><button id="copy">Salin username</button>
-          </div>
-        </div>
-      </section>
-      <form id="kirim" hidden>
-        <h3>Kirim pesan pribadi</h3>
-        <label>Nama<input name="nama" required maxlength="80" /></label>
-        <label
-          >Email balasan<input
-            type="email"
-            name="email"
-            required
-            maxlength="254"
-        /></label>
-        <label
-          >Pesan<textarea required name="isi" maxlength="2000"></textarea>
-        </label>
-        <p>
-          Nama, email, dan pesan disimpan untuk dibaca oleh pengelola situs.
-        </p>
-        <button class="primary">Kirim pesan ↗</button
-        ><output role="status"></output>
-      </form>
     </main>
     <footer>
       <span id="author">© Fanzuri Hamzah, S.Kom</span
-      ><a href="#beranda">Kembali ke atas ↑</a>
+      ><a href="#atas">Kembali ke atas ↑</a>
     </footer>
     <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="koneksi.js"></script>
-    <script src="bahasa.js"></script>
-    <script src="script.js"></script>
+    <script src="bahasa.js?v=3"></script>
+    <script src="script.js?v=3"></script>
   </body>
 </html>

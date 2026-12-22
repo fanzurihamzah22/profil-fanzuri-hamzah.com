@@ -10,6 +10,7 @@ function tab(id) {
     .querySelectorAll("[data-tab]")
     .forEach((el) => el.classList.toggle("active", el.dataset.tab === id));
   info("");
+  if (id === "album") muatFoto();
 }
 for (const el of document.querySelectorAll("[data-tab]"))
   el.onclick = () => tab(el.dataset.tab);
@@ -86,6 +87,7 @@ function tampilkan(rows, box, tabel) {
         elemen("p", r.email),
         elemen("p", r.isi),
       );
+      actions.append(balasEmail(r));
     }
     actions.append(
       aksi("Hapus", async () => {
@@ -234,3 +236,208 @@ async function mulai() {
   if ((await hasil(db.auth.getSession())).session) await masuk();
 }
 mulai().catch((e) => info(e.message));
+
+// Satu penerima saja, tanpa header atau parameter dari input pengunjung.
+function balasEmail(row) {
+  const wrap = elemen("details", "");
+  wrap.className = "reply";
+  wrap.append(elemen("summary", "Balas via email"));
+  const email = row.email.trim();
+  const valid = /^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,63}$/.test(email);
+  if (!valid) {
+    wrap.append(
+      elemen("p", "Periksa alamat ini secara manual sebelum membalas."),
+    );
+    return wrap;
+  }
+  const subject = elemen("input", ""),
+    body = elemen("textarea", "");
+  const field = (label, el) => {
+    const l = elemen("label", label);
+    l.append(el);
+    return l;
+  };
+  subject.value = "Balasan untuk pesan di website Fanzuri Hamzah";
+  subject.maxLength = 120;
+  body.rows = 6;
+  body.value =
+    "Halo " +
+    row.nama.replace(/[\r\n]+/g, " ").trim() +
+    ",\n\nTerima kasih sudah menghubungi saya.\n\nSalam,\n" +
+    profilAktif.nama;
+  const buttons = elemen("div", "");
+  buttons.className = "flex";
+  const open = (useGmail) => {
+    const query =
+      "subject=" +
+      encodeURIComponent(subject.value) +
+      "&body=" +
+      encodeURIComponent(body.value);
+    const url = useGmail
+      ? "https://mail.google.com/mail/?view=cm&fs=1&to=" +
+        encodeURIComponent(email) +
+        "&su=" +
+        encodeURIComponent(subject.value) +
+        "&body=" +
+        encodeURIComponent(body.value)
+      : "mailto:" + email + "?" + query;
+    if (url.length > 1950) {
+      info("Draf panjang. Salin balasan lalu tempel di aplikasi email.");
+      return;
+    }
+    if (useGmail) window.open(url, "_blank", "noopener,noreferrer");
+    else location.href = url;
+  };
+  buttons.append(
+    aksi("Aplikasi email", () => open(false)),
+    aksi("Gmail ↗", () => open(true)),
+    aksi("Salin balasan", async () => {
+      try {
+        await navigator.clipboard.writeText(body.value);
+        info("Balasan disalin.");
+      } catch {
+        body.focus();
+        body.select();
+        info("Tekan Ctrl+C untuk menyalin.");
+      }
+    }),
+  );
+  wrap.append(
+    elemen("p", "Kepada " + email),
+    field("Subjek", subject),
+    field("Isi balasan", body),
+    buttons,
+    elemen(
+      "p",
+      "Periksa penerima dan pilih Kirim di aplikasi email. Draf tidak disimpan di dashboard. Gmail akan menerima alamat dan isi draf saat dibuka.",
+    ),
+  );
+  return wrap;
+}
+
+const albumForm = $("uploadForm");
+let editFoto = null;
+pasangBahasa(albumForm, ["judul", "isi"]);
+albumForm.onreset = () => {
+  editFoto = null;
+  $("gambar").required = true;
+  $("photoTitle").textContent = "Tambah foto";
+  $("fileNote").textContent = "Pilih foto yang boleh dipublikasikan.";
+};
+async function hapusBerkas(path) {
+  const { error } = await db.storage.from("fh-kegiatan").remove([path]);
+  if (error)
+    info(
+      "Perubahan disimpan, tetapi file lama belum terhapus. Periksa Storage → fh-kegiatan.",
+    );
+}
+async function muatFoto() {
+  const list = $("albumList");
+  list.textContent = "Memuat…";
+  try {
+    const rows = await hasil(
+      db.from("fh_galeri").select("*").order("tanggal", { ascending: false }),
+    );
+    list.textContent = rows.length ? "" : "Belum ada foto.";
+    if (!rows.length) return;
+    const signed = await hasil(
+      db.storage.from("fh-kegiatan").createSignedUrls(
+        rows.map((r) => r.path),
+        600,
+      ),
+    );
+    const previews = new Map(signed.map((x) => [x.path, x.signedUrl]));
+    for (const row of rows) {
+      const card = elemen("article", ""),
+        buttons = elemen("div", ""),
+        img = document.createElement("img");
+      buttons.className = "flex";
+      card.className = "card";
+      img.loading = "lazy";
+      img.alt = row.judul;
+      if (previews.get(row.path)) img.src = previews.get(row.path);
+      buttons.append(
+        aksi("Edit", () => {
+          albumForm.reset();
+          editFoto = row;
+          isiForm(albumForm, row);
+          $("gambar").required = false;
+          $("photoTitle").textContent = "Edit foto";
+          $("fileNote").textContent =
+            "Biarkan file kosong untuk mempertahankan foto lama.";
+          albumForm.scrollIntoView();
+        }),
+        aksi("Hapus", async () => {
+          if (!confirm("Hapus foto ini dan keterangannya?")) return;
+          await hasil(
+            db
+              .from("fh_galeri")
+              .delete()
+              .eq("id", row.id)
+              .eq("path", row.path)
+              .select("id")
+              .single(),
+          );
+          if (editFoto?.id === row.id) albumForm.reset();
+          info("Foto dihapus.");
+          await hapusBerkas(row.path);
+          await muatFoto();
+        }),
+      );
+      card.append(
+        img,
+        elemen("small", row.tanggal + " · " + (row.terbit ? "Terbit" : "Draf")),
+        elemen("h2", row.judul),
+        buttons,
+      );
+      list.append(card);
+    }
+  } catch (err) {
+    list.textContent =
+      "Galeri belum dapat dimuat. Periksa galeri.sql dan koneksi. " +
+      err.message;
+  }
+}
+submit("uploadForm", async (data, form) => {
+  const file = $("gambar").files[0],
+    old = editFoto;
+  data.terjemahan = bacaBahasa(form);
+  data.terbit = form.elements.terbit.checked;
+  data.judul = data.judul.trim();
+  if (!data.judul) throw Error("Isi judul kegiatan.");
+  if (file) {
+    const ext = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+    }[file.type];
+    if (!ext || file.size > 5242880)
+      throw Error("Gunakan JPG, PNG atau WebP maksimal 5 MB.");
+    const bitmap = await createImageBitmap(file);
+    bitmap.close();
+    data.path = crypto.randomUUID() + "." + ext;
+    await hasil(
+      db.storage
+        .from("fh-kegiatan")
+        .upload(data.path, file, { cacheControl: "60" }),
+    );
+  } else if (!old) throw Error("Pilih foto terlebih dahulu.");
+  const table = db.from("fh_galeri");
+  try {
+    await hasil(
+      (old
+        ? table.update(data).eq("id", old.id).eq("path", old.path)
+        : table.insert(data)
+      )
+        .select("id")
+        .single(),
+    );
+  } catch (e) {
+    if (data.path && e.code) await hapusBerkas(data.path);
+    throw e;
+  }
+  form.reset();
+  info("Foto tersimpan.");
+  if (file && old) await hapusBerkas(old.path);
+  await muatFoto();
+});

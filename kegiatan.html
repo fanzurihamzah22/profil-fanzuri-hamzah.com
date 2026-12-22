@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta
+      name="google-site-verification"
+      content="MYKv7c0CIXkbifsJovWJve5NFtlEO4J4YJapOtggn0E"
+    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Foto Kegiatan | Fanzuri Hamzah</title>
+    <meta name="description" content="Galeri foto kegiatan Fanzuri Hamzah." />
+    <link
+      rel="canonical"
+      href="https://fanzurihamzah22.github.io/profil-fanzuri-hamzah.com/kegiatan.html"
+    />
+    <meta name="robots" content="index,follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Foto Kegiatan | Fanzuri Hamzah" />
+    <meta
+      property="og:description"
+      content="Galeri foto kegiatan Fanzuri Hamzah."
+    />
+    <meta
+      property="og:url"
+      content="https://fanzurihamzah22.github.io/profil-fanzuri-hamzah.com/kegiatan.html"
+    />
+
+    <link rel="stylesheet" href="style.css?v=3" />
+  </head>
+  <body id="atas">
+    <header>
+      <a class="brand" href="./"
+        ><svg
+          class="star"
+          viewBox="0 0 40 40"
+          stroke="currentColor"
+          stroke-width="7"
+        >
+          <path d="M20 0V40M0 20H40M6 6L34 34M6 34L34 6" /></svg
+        ><span id="logo">Fanzuri.</span></a
+      >
+      <nav>
+        <a href="./" data-page="about">Tentang Saya</a
+        ><a href="karya.html" data-page="work">Karya &amp; Riwayat</a
+        ><a
+          href="kegiatan.html"
+          data-page="photos"
+          class="active"
+          aria-current="page"
+          >Foto Kegiatan</a
+        ><a href="kontak.html" data-page="contact">Kontak</a>
+      </nav>
+      <select id="bahasa" aria-label="Bahasa">
+        <option value="id">🇮🇩 ID</option>
+        <option value="en">🇬🇧 EN</option>
+        <option value="de">🇩🇪 DE</option>
+      </select>
+      <a
+        class="btn"
+        id="edit"
+        href="https://www.instagram.com/fanzurihamzah22/"
+        target="_blank"
+        rel="noopener"
+        >Instagram ↗</a
+      >
+    </header>
+    <main data-view="photos">
+      <div class="pageHead">
+        <div class="eyebrow">Fanzuri Hamzah</div>
+        <h1>Foto Kegiatan</h1>
+      </div>
+      <div id="galeri"></div>
+      <dialog id="viewer">
+        <button id="closePhoto" aria-label="Tutup">×</button
+        ><img id="fullPhoto" alt="" />
+        <h3 id="caption"></h3>
+        <p id="desc"></p>
+      </dialog>
+    </main>
+    <footer>
+      <span id="author">© Fanzuri Hamzah, S.Kom</span
+      ><a href="#atas">Kembali ke atas ↑</a>
+    </footer>
+    <script src="config.js"></script>
+    <script src="supabase.js"></script>
+    <script src="koneksi.js"></script>
+    <script src="bahasa.js?v=3"></script>
+    <script src="script.js?v=3"></script>
+  </body>
+</html>

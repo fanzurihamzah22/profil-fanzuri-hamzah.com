@@ -257,3 +257,35 @@ output:empty {
   width: auto;
   margin-left: auto;
 }
+#albumList img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+#albumList h2 {
+  margin: 8px 0 16px;
+}
+.reply {
+  flex: 1;
+  min-width: 160px;
+}
+.reply[open] {
+  flex-basis: 100%;
+  padding: 15px;
+  background: #f5f6fc;
+  border-radius: 15px;
+}
+.reply summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #2843ce;
+}
+.reply p {
+  font-size: 14px;
+}
+.reply button:first-child {
+  background: #304ef4;
+  color: white;
+}
