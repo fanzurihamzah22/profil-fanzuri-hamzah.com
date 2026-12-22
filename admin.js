@@ -93,7 +93,8 @@ function tampilkan(rows, box, tabel) {
           setFields(r.jenis);
           showFiles();
           isiForm($("item"), r);
-          $("formTitle").textContent = "Edit konten";
+          if (r.jenis === "Artikel") $("postTags").value = r.teknologi || "";
+          $("formTitle").textContent = r.jenis === "Artikel" ? "Edit artikel" : "Edit konten";
           $("item").scrollIntoView();
         }),
       );
@@ -109,6 +110,13 @@ function tampilkan(rows, box, tabel) {
         info(cleaned ? "Data dihapus." : "Data dihapus. Periksa sisa file di bucket fh-karya.");
       }),
     );
+    if (r.jenis === "Artikel" && r.terbit) {
+      const link = elemen("a", "Lihat artikel ↗");
+      link.href = "artikel.html?id=" + encodeURIComponent(r.id);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      actions.append(link);
+    }
     card.append(actions);
     box.append(card);
   }
@@ -169,12 +177,15 @@ function setFields(kind) {
   const cert = kind === "Sertifikasi",
     project = kind === "Portofolio";
   for (const [id, enabled] of [
+    ["blogOptions", kind === "Artikel"],
     ["credential", cert],
     ["project", project],
     ["docs", cert || project],
   ]) {
     $(id).hidden = $(id).disabled = !enabled;
   }
+  itemForm.elements.isi.rows = kind === "Artikel" ? 13 : 6;
+  $("template7").hidden = !!editing;
   const input = $("newDocs");
   input.value = "";
   input.multiple = project;
@@ -279,6 +290,10 @@ submit("item", async (data, form) => {
   );
   const keep = cert && files.length ? [] : old.filter((path) => !deleteSet.has(path));
   if (keep.length + files.length > (cert ? 1 : 6)) throw Error("Jumlah lampiran melebihi batas.");
+  if (kind === "Artikel") {
+    if (!data.isi.trim() || !data.judul.trim()) throw Error("Isi judul dan naskah artikel.");
+    data.teknologi = $("postTags").value;
+  }
   data.jenis = kind;
   data.terjemahan = bacaBahasa(form);
   data.terbit = form.elements.terbit.checked;
@@ -565,5 +580,57 @@ submit("uploadForm", async (data, form) => {
   await muatFoto();
 });
 
+$("addArticle").onclick = () => {
+  if (saving) return;
+  begin("Artikel");
+  $("formTitle").textContent = "Tulis artikel";
+};
+$("return7").onclick = () => $("draft7").close();
+function preview7() {
+  const lang = $("previewLanguage").value;
+  const text = bacaBahasa(itemForm)[lang] || {};
+  $("draftTitle").textContent =
+    text.judul || itemForm.elements.judul.value || "Artikel tanpa judul";
+  $("draftTags").textContent = $("postTags").value;
+  const body = text.isi || itemForm.elements.isi.value;
+  $("draftBody").replaceChildren(cover7({ teknologi: $("postTags").value }), isiTulisan7(body));
+}
+$("previewLanguage").onchange = preview7;
+$("showDraft").onclick = () => {
+  $("previewLanguage").value = "id";
+  preview7();
+  $("draft7").showModal();
+  $("draft7").scrollTop = 0;
+};
+$("template7").onclick = () => {
+  if (editing || saving) return;
+  if (
+    [...itemForm.querySelectorAll("input,textarea")].some(
+      (el) => el.type !== "checkbox" && el.value.trim(),
+    ) &&
+    !confirm("Ganti tulisan dan terjemahan di formulir dengan contoh?")
+  )
+    return;
+  itemForm.elements.judul.value = "Mengapa ping bisa berhasil saat situs gagal dibuka?";
+  itemForm.elements.isi.value =
+    "Laptop bisa menjangkau alamat IP sebuah server, tetapi browser gagal membuka nama situsnya. Ada dua hal yang bisa kita periksa lebih dulu. Apakah nama situs diterjemahkan ke alamat yang tepat? Apakah layanan web di alamat itu merespons?\n\n## Mulai dari nama situs\nDi Terminal jaringan, jalankan perintah berikut.\n\n```\nnslookup web\nping web\n```\n\nDalam simulasi, DNS mengembalikan 203.0.113.10 untuk web.test. Balasan ping menunjukkan bahwa paket ICMP bisa sampai dan kembali.\n\n## Apa yang belum teruji?\n- Apakah server menerima koneksi HTTPS di port 443?\n- Apakah sertifikatnya cocok dengan nama situs?\n- Apakah aplikasi web mengirimkan halaman yang diminta?\n\n> Ping yang berhasil memberi satu petunjuk. Untuk memeriksa situs secara lengkap, perhatikan juga respons HTTP dan pesan browser.";
+  itemForm.elements.periode.value = "";
+  itemForm.elements.tautan.value = "";
+  itemForm.elements.terbit.checked = false;
+  $("postTags").value = "DNS, HTTPS";
+  isiBahasa(itemForm, {
+    terjemahan: {
+      en: {
+        judul: "Why does ping work when a website won’t open?",
+        isi: "Your laptop can reach a server by IP address, but the browser cannot open the site by name. Does the name resolve to the right address? Does the web service at that address respond?\n\n## Start with the name\nTry these commands in the network terminal.\n\n```\nnslookup web\nping web\n```\n\nIn this simulation, DNS returns 203.0.113.10 for web.test. Ping replies confirm that ICMP packets can make the round trip.\n\n## What else should you check?\n- Does the server accept HTTPS connections on port 443?\n- Does its certificate match the site name?\n- Does the application return the requested page?\n\n> Ping is one clue. Check the HTTP response and browser messages too.",
+      },
+      de: {
+        judul: "Warum funktioniert Ping, obwohl die Website nicht lädt?",
+        isi: "Der Laptop erreicht die IP-Adresse des Servers, aber im Browser öffnet sich die Website nicht. Wird der Name in die richtige Adresse aufgelöst? Antwortet der Webdienst dort?\n\n## Beim Namen beginnen\nProbiere diese Befehle im Netzwerkterminal aus.\n\n```\nnslookup web\nping web\n```\n\nIn der Simulation liefert DNS für web.test die Adresse 203.0.113.10. Die Ping-Antworten zeigen, dass ICMP-Pakete hin und zurück gelangen.\n\n## Welche Fragen sind noch offen?\n- Akzeptiert der Server HTTPS-Verbindungen auf Port 443?\n- Passt das Zertifikat zum Namen der Website?\n- Liefert die Anwendung die gewünschte Seite?\n\n> Ping ist ein erster Hinweis. Prüfe auch die HTTP-Antwort und die Meldungen im Browser.",
+      },
+    },
+  });
+  info("Contoh dimuat sebagai draf. Periksa isi dan terjemahan sebelum menyimpan.");
+};
 initV6();
 mulai().catch((e) => info(e.message));

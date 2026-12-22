@@ -18,7 +18,7 @@ if ($("copy"))
       prompt(t("copy"), username);
     }
   };
-// Tema dan menu berlaku pada keempat halaman publik.
+// Tema dan menu berlaku pada semua halaman publik.
 function updateTheme() {
   const label = t(document.documentElement.dataset.theme === "light" ? "dark" : "light");
   $("theme").setAttribute("aria-label", label);
@@ -175,6 +175,16 @@ function koleksi(rows) {
   for (const jenis of jenisKonten) {
     const items = rows.filter((x) => x.jenis === jenis);
     if (!items.length) continue;
+    if (jenis === "Artikel") {
+      const group = elemen("section", "");
+      group.id = "artikel";
+      const link = elemen("a", t("openBlog") + " →");
+      link.href = "blog.html";
+      link.className = "text7";
+      group.append(elemen("h2", t(jenis)), link);
+      $("koleksi").append(group);
+      continue;
+    }
     const block = document.createElement("section"),
       list = document.createElement("div");
     const icons = {
@@ -260,7 +270,14 @@ if (db) {
       terapkan();
     })
     .catch(console.error);
-  if (view === "work" || view === "photos" || view === "project") ambilDaftar();
+  if (
+    view === "work" ||
+    view === "photos" ||
+    view === "project" ||
+    view === "blog" ||
+    view === "article"
+  )
+    ambilDaftar();
   // Kategori perkiraan berdasarkan lebar layar, tanpa ID pengunjung.
   const device = innerWidth <= 600 ? "hp" : innerWidth <= 1024 ? "tablet" : "desktop";
   db.rpc("fh_tayang", { p_halaman: view, p_perangkat: device }).then(async ({ error }) => {
@@ -305,7 +322,7 @@ if (db) {
 async function ambilDaftar() {
   const foto = view === "photos";
   try {
-    if (view === "project") {
+    if (view === "project" || view === "article") {
       const id = new URLSearchParams(location.search).get("id");
       if (/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id || ""))
         daftar = await hasil(
@@ -313,9 +330,28 @@ async function ambilDaftar() {
             .from("fh_konten")
             .select("*")
             .eq("terbit", true)
-            .eq("jenis", "Portofolio")
+            .eq("jenis", view === "article" ? "Artikel" : "Portofolio")
             .eq("id", id),
         );
+    } else if (view === "blog") {
+      daftar = [];
+      let from = 0;
+      for (;;) {
+        const res = await db
+          .from("fh_konten")
+          .select("id,jenis,judul,isi,periode,teknologi,dibuat,terjemahan,terbit", {
+            count: "exact",
+          })
+          .eq("jenis", "Artikel")
+          .eq("terbit", true)
+          .order("dibuat", { ascending: false })
+          .order("id", { ascending: false })
+          .range(from, from + 99);
+        if (res.error) throw res.error;
+        daftar.push(...res.data);
+        from += res.data.length;
+        if (!res.data.length || from >= (res.count ?? from)) break;
+      }
     } else
       daftar = await hasil(
         db

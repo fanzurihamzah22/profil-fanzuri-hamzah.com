@@ -33,6 +33,9 @@ const pageNames = {
   photos: "Foto kegiatan",
   contact: "Kontak",
   project: "Detail proyek",
+  terminal: "Terminal",
+  blog: "Blog",
+  article: "Artikel",
 };
 const deviceNames = { desktop: "Desktop", hp: "HP", tablet: "Tablet" };
 const fmt6 = (n) => Number(n).toLocaleString("id-ID");
@@ -306,14 +309,15 @@ async function downloadReport(report) {
   const sums = detail.addRow([
     "Total",
     ...["B", "C", "D", "E"].map((col, i) => ({
-      formula: "SUM(" + col + "5:" + col + "10)",
+      formula: "SUM(" + col + "5:" + col + (data.length + 4) + ")",
       result: data.reduce((n, r) => n + r[i + 1], 0),
     })),
   ]);
   sums.font = total.font;
   sums.height = 25;
-  detail.mergeCells("A13:E13");
-  detail.getCell("A13").value =
+  const noteRow = data.length + 7;
+  detail.mergeCells("A" + noteRow + ":E" + noteRow);
+  detail.getCell("A" + noteRow).value =
     "Perangkat diperkirakan dari lebar layar. Data lama hanya masuk di Tren.";
   const name = "Statistik-Fanzuri-" + report.first + "-" + report.today + ".xlsx";
   const blob = new Blob([await wb.xlsx.writeBuffer()], {

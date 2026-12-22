@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Kelola profil · Fanzuri</title>
-    <link rel="stylesheet" href="admin.css?v=6" />
+    <link rel="stylesheet" href="admin.css?v=7" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -255,7 +255,8 @@
                   <option value="">Semua kategori</option>
                 </select></label
               >
-              <button id="addProject">+ Proyek</button><button id="addCert">+ Sertifikat</button>
+              <button id="addArticle">+ Artikel</button><button id="addProject">+ Proyek</button
+              ><button id="addCert">+ Sertifikat</button>
             </div>
             <div class="grid">
               <form id="item" class="card">
@@ -277,6 +278,28 @@
                     pattern="https://.+"
                     placeholder="https://"
                 /></label>
+                <fieldset id="blogOptions" hidden disabled>
+                  <legend>Blog teknologi</legend>
+                  <label
+                    >Topik, pisahkan dengan koma<input
+                      id="postTags"
+                      maxlength="400"
+                      placeholder="DNS, Internet"
+                  /></label>
+                  <p>
+                    Topik pertama menentukan ilustrasi. Gunakan Wi-Fi, Server atau DNS untuk mencoba
+                    tiga sampul. Kolom periode boleh kosong agar tanggal pembuatan dipakai.
+                  </p>
+                  <p>
+                    Awali baris dengan <b>## </b> untuk subjudul, <b>- </b> untuk daftar, atau
+                    <b>&gt; </b> untuk kutipan. Beri spasi setelah tanda. Apit blok kode dengan tiga
+                    tanda aksen balik (```) pada baris tersendiri.
+                  </p>
+                  <div class="flex">
+                    <button id="showDraft" type="button">Pratinjau</button>
+                    <button id="template7" type="button">Isi contoh 3 bahasa</button>
+                  </div>
+                </fieldset>
                 <fieldset id="credential" hidden disabled>
                   <legend>Data sertifikat</legend>
                   <label
@@ -427,13 +450,28 @@
           </section>
         </div>
       </div>
+      <dialog id="draft7" aria-labelledby="draftTitle">
+        <div class="flex">
+          <strong>Pratinjau artikel</strong>
+          <select id="previewLanguage" aria-label="Bahasa pratinjau">
+            <option value="id">Indonesia</option>
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+          </select>
+          <button type="button" id="return7">Tutup</button>
+        </div>
+        <h2 id="draftTitle"></h2>
+        <small id="draftTags"></small>
+        <div id="draftBody"></div>
+      </dialog>
     </main>
     <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="koneksi.js"></script>
-    <script src="grafik.js?v=6"></script>
+    <script src="grafik.js?v=7"></script>
     <script src="terjemahan.js"></script>
     <script src="pusat.js?v=6"></script>
-    <script src="admin.js?v=6"></script>
+    <script src="tulisan.js?v=7"></script>
+    <script src="admin.js?v=7"></script>
   </body>
 </html>

@@ -988,3 +988,81 @@ legend {
     font-size: 9px;
   }
 }
+/* V7 • pratinjau lokal */
+#blogOptions p {
+  margin: 10px 0 15px;
+}
+#list a {
+  color: var(--blue);
+  font-weight: 700;
+}
+#draft7 {
+  font:
+    500 16px/1.8 Jakarta,
+    Arial,
+    sans-serif;
+  width: min(750px, 94vw);
+  border: 0;
+  border-radius: 18px;
+  padding: clamp(18px, 4vw, 40px);
+  max-height: 88vh;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#draft7::backdrop {
+  background: #020e25a8;
+}
+#draft7 .flex {
+  justify-content: space-between;
+  font-size: 14px;
+}
+#draft7 select {
+  width: auto;
+}
+#draftTitle {
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: 1.25;
+  margin: 25px 0 10px;
+}
+#draft7 .cover7 {
+  margin: 22px auto;
+  background: #103472;
+  color: #71cafa;
+  border-radius: 15px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+#draft7 .c1 {
+  background: #0b4655;
+  color: #53e8dc;
+}
+#draft7 .c2 {
+  background: #893340;
+  color: #ffa983;
+}
+#draft7 .cover7 svg {
+  width: 100%;
+  max-width: 480px;
+}
+#draft7 pre {
+  background: var(--nav);
+  color: #7afce4;
+  padding: 20px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+}
+#draft7 blockquote {
+  margin: 18px 0;
+  padding: 18px;
+  background: #ecf6ff;
+  border-left: 3px solid var(--blue);
+}
+#draftBody h2 {
+  margin: 22px 0 10px;
+}
+#draftBody p {
+  font-size: 16px;
+  margin: 12px 0;
+  color: var(--ink);
+}

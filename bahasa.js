@@ -163,5 +163,6 @@ function terapkan() {
   }
   if (view === "lab") renderLab();
   if (view === "project") showProject();
+  page7(p);
   reveal();
 }
