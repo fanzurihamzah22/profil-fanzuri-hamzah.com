@@ -159,6 +159,7 @@ function profil(p) {
   $("edit").href = "https://www.instagram.com/" + username + "/";
   $("cvLink").hidden = !p.cv;
   $("workLink").hidden = !!p.cv;
+  $("cvLink").onclick = downloadCV;
   if (p.cv) $("cvLink").href = media(p.cv) + "?download=CV.pdf";
   const schema = document.querySelector('[type="application/ld+json"]');
   const meta = JSON.parse(schema.textContent);
@@ -193,6 +194,10 @@ function koleksi(rows) {
     block.id = jenis.toLowerCase();
     block.append(elemen("h2", t(jenis)), list);
     for (const item of items) {
+      if (jenis === "Sertifikasi" || jenis === "Portofolio") {
+        list.append(workCard(item));
+        continue;
+      }
       const box = document.createElement("details"),
         title = elemen("summary", item.judul);
       box.className = "reveal";
@@ -255,7 +260,7 @@ if (db) {
       terapkan();
     })
     .catch(console.error);
-  if (view === "work" || view === "photos") ambilDaftar();
+  if (view === "work" || view === "photos" || view === "project") ambilDaftar();
   db.rpc("fh_hitung").then(({ error }) => {
     if (error) console.warn(error.message);
   });
@@ -297,18 +302,31 @@ if (db) {
 async function ambilDaftar() {
   const foto = view === "photos";
   try {
-    daftar = await hasil(
-      db
-        .from(foto ? "fh_galeri" : "fh_konten")
-        .select("*")
-        .eq("terbit", true)
-        .order(foto ? "tanggal" : "dibuat", { ascending: false }),
-    );
+    if (view === "project") {
+      const id = new URLSearchParams(location.search).get("id");
+      if (/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id || ""))
+        daftar = await hasil(
+          db
+            .from("fh_konten")
+            .select("*")
+            .eq("terbit", true)
+            .eq("jenis", "Portofolio")
+            .eq("id", id),
+        );
+    } else
+      daftar = await hasil(
+        db
+          .from(foto ? "fh_galeri" : "fh_konten")
+          .select("*")
+          .eq("terbit", true)
+          .order(foto ? "tanggal" : "dibuat", { ascending: false }),
+      );
     loadState = "";
   } catch {
     loadState = "loadError";
   }
   terapkan();
+  if (view === "work" && location.hash === "#portofolio") $("portofolio")?.scrollIntoView();
 }
 let observer;
 const cacheFoto = new Map();

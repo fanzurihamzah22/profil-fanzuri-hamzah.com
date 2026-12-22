@@ -179,11 +179,7 @@ output:empty {
 #days .bars {
   display: flex;
   height: 214px;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0 45px,
-    #e7ecf6 45px 46px
-  );
+  background: repeating-linear-gradient(0deg, transparent 0 45px, #e7ecf6 45px 46px);
   margin-bottom: 32px;
   border-bottom: 1px solid #bec9e4;
 }
@@ -288,4 +284,43 @@ output:empty {
 .reply button:first-child {
   background: #304ef4;
   color: white;
+}
+#stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#metrik {
+  width: auto;
+}
+.filter {
+  margin: 0 0 22px;
+  align-items: end;
+}
+.filter label {
+  margin: 0 auto 0 0;
+}
+#item fieldset {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #cbd6eb;
+  border-radius: 14px;
+  background: #f7f9ff;
+  margin: 22px 0;
+}
+#item legend {
+  color: #244dc0;
+  font-weight: 750;
+}
+#item fieldset p {
+  font-size: 13px;
+}
+#list {
+  min-width: 0;
+}
+@media (max-width: 750px) {
+  #stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  #rentang {
+    margin-left: 0;
+  }
 }

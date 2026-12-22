@@ -3,19 +3,18 @@ let profilAktif,
   editId = null;
 const info = (s) => ($("status").textContent = s);
 function tab(id) {
-  document
-    .querySelectorAll("section")
-    .forEach((el) => (el.hidden = el.id !== id));
+  document.querySelectorAll("section").forEach((el) => (el.hidden = el.id !== id));
   document
     .querySelectorAll("[data-tab]")
     .forEach((el) => el.classList.toggle("active", el.dataset.tab === id));
   info("");
   if (id === "album") muatFoto();
 }
-for (const el of document.querySelectorAll("[data-tab]"))
-  el.onclick = () => tab(el.dataset.tab);
-for (const jenis of jenisKonten)
+for (const el of document.querySelectorAll("[data-tab]")) el.onclick = () => tab(el.dataset.tab);
+for (const jenis of jenisKonten) {
   $("item").elements.jenis.add(new Option(jenis, jenis));
+  $("filter").add(new Option(jenis, jenis));
+}
 pasangBahasa($("biodata"), ["profesi", "intro", "bio", "keahlian"]);
 pasangBahasa($("item"), ["judul", "periode", "isi"]);
 function isiForm(form, data) {
@@ -46,7 +45,7 @@ function submit(id, fn) {
   const form = $(id);
   form.onsubmit = async (e) => {
     e.preventDefault();
-    const btn = form.querySelector("button");
+    const btn = form.querySelector("button.primary");
     btn.disabled = true;
     info("Memproses…");
     try {
@@ -74,7 +73,12 @@ function tampilkan(rows, box, tabel) {
       );
       actions.append(
         aksi("Edit", () => {
+          if (saving) return;
+          $("item").reset();
           editId = r.id;
+          editing = r;
+          setFields(r.jenis);
+          showFiles();
           isiForm($("item"), r);
           $("formTitle").textContent = "Edit konten";
           $("item").scrollIntoView();
@@ -91,13 +95,13 @@ function tampilkan(rows, box, tabel) {
     }
     actions.append(
       aksi("Hapus", async () => {
-        if (!confirm("Hapus data ini secara permanen?")) return;
-        await hasil(
-          db.from(tabel).delete().eq("id", r.id).select("id").single(),
-        );
+        if (saving && tabel === "fh_konten") return;
+        if (!confirm("Hapus data ini beserta lampirannya secara permanen?")) return;
+        await hasil(db.from(tabel).delete().eq("id", r.id).select("id").single());
         if (editId === r.id) $("item").reset();
         await muat();
-        info("Data dihapus.");
+        const cleaned = tabel !== "fh_konten" || (await removeDocs(r.lampiran || []));
+        info(cleaned ? "Data dihapus." : "Data dihapus. Periksa sisa file di bucket fh-karya.");
       }),
     );
     card.append(actions);
@@ -106,21 +110,17 @@ function tampilkan(rows, box, tabel) {
 }
 async function muat() {
   const [items, pesan, stats] = await Promise.all([
-    hasil(
-      db.from("fh_konten").select("*").order("dibuat", { ascending: false }),
-    ),
-    hasil(
-      db.from("fh_pesan").select("*").order("dibuat", { ascending: false }),
-    ),
-    hasil(
-      db
-        .from("fh_statistik")
-        .select("*")
-        .order("hari", { ascending: false })
-        .limit(366),
-    ),
+    hasil(db.from("fh_konten").select("*").order("dibuat", { ascending: false })),
+    hasil(db.from("fh_pesan").select("*").order("dibuat", { ascending: false })),
+    hasil(db.from("fh_statistik").select("*").order("hari", { ascending: false }).limit(366)),
   ]);
-  tampilkan(items, $("list"), "fh_konten");
+  $("filter").onchange = () =>
+    tampilkan(
+      items.filter((x) => !$("filter").value || x.jenis === $("filter").value),
+      $("list"),
+      "fh_konten",
+    );
+  $("filter").onchange();
   tampilkan(pesan, $("inbox"), "fh_pesan");
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Jakarta",
@@ -128,6 +128,7 @@ async function muat() {
   $("stats").replaceChildren();
   for (const [label, value] of [
     ["Tayangan hari ini", stats.find((r) => r.hari === today)?.tayangan || 0],
+    ["Unduhan CV hari ini", stats.find((r) => r.hari === today)?.unduhan_cv || 0],
     ["Konten terbit", items.filter((r) => r.terbit).length],
     ["Pesan masuk", pesan.length],
   ]) {
@@ -162,22 +163,168 @@ $("out").onclick = async () => {
   if (error) info(error.message);
   else location.reload();
 };
-$("item").onreset = () => {
-  editId = null;
+// V5. Baris lama tanpa lampiran tetap bisa dikelola.
+let editing = null,
+  saving = false;
+const itemForm = $("item");
+function setFields(kind) {
+  const cert = kind === "Sertifikasi",
+    project = kind === "Portofolio";
+  for (const [id, enabled] of [
+    ["credential", cert],
+    ["project", project],
+    ["docs", cert || project],
+  ]) {
+    $(id).hidden = $(id).disabled = !enabled;
+  }
+  const input = $("newDocs");
+  input.value = "";
+  input.multiple = project;
+  input.accept = "image/jpeg,image/webp,image/png" + (cert ? ",application/pdf" : "");
+  $("fileHelp").textContent = cert
+    ? "Satu JPG, PNG, WebP atau PDF hingga 5 MB. Berkas baru menggantikan berkas lama."
+    : "Hingga 6 gambar JPG, PNG atau WebP. Maksimal 5 MB per file. Gambar pertama menjadi sampul.";
+  $("picked").textContent = "";
+  itemForm.elements.jenis.disabled = !!editing?.lampiran?.length;
+}
+itemForm.elements.jenis.onchange = (e) => setFields(e.target.value);
+$("newDocs").onchange = () =>
+  ($("picked").textContent = Array.from($("newDocs").files, (f) => f.name).join(" • "));
+function showFiles() {
+  $("oldDocs").replaceChildren();
+  (editing?.lampiran || []).forEach((path, i) => {
+    const tag = elemen("label", ""),
+      check = document.createElement("input");
+    check.type = "checkbox";
+    check.value = path;
+    tag.append(check, " Lepas file " + (i + 1) + " (" + path.split(".").pop() + ")");
+    const link = aksi("Lihat", async () => {
+      const blob = await hasil(db.storage.from("fh-karya").download(path));
+      const url = URL.createObjectURL(blob);
+      const a = elemen("a", "");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+    const row = elemen("div", "");
+    row.className = "flex";
+    row.append(tag, link);
+    $("oldDocs").append(row);
+  });
+  if (editing?.lampiran?.length)
+    $("oldDocs").append(
+      elemen("p", "Lepas semua lampiran lalu simpan jika ingin mengganti kategori."),
+    );
+}
+itemForm.onreset = (e) => {
+  if (saving) {
+    e.preventDefault();
+    return;
+  }
+  editId = editing = null;
   $("formTitle").textContent = "Tambah konten";
+  setFields(jenisKonten[0]);
+  showFiles();
 };
+function begin(kind) {
+  if (saving) return;
+  itemForm.reset();
+  $("filter").value = kind;
+  $("filter").onchange();
+  itemForm.elements.jenis.value = kind;
+  setFields(kind);
+  itemForm.elements.judul.focus();
+}
+$("addProject").onclick = () => begin("Portofolio");
+$("addCert").onclick = () => begin("Sertifikasi");
+async function removeDocs(paths) {
+  if (!paths.length) return true;
+  try {
+    return !(await db.storage.from("fh-karya").remove(paths)).error;
+  } catch {
+    return false;
+  }
+}
+async function validateDocs(files, cert) {
+  const result = [];
+  for (const f of files) {
+    const ext = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "application/pdf": "pdf",
+    }[f.type];
+    if (!ext || (ext === "pdf" && !cert) || f.size > 5242880 || !f.size)
+      throw Error("Periksa format dan ukuran setiap berkas.");
+    if (ext === "pdf") {
+      if (!((await f.slice(0, 5).text()) === "%PDF-")) throw Error("PDF tidak valid.");
+    } else {
+      const img = await createImageBitmap(f);
+      img.close();
+    }
+    result.push({ path: crypto.randomUUID() + "." + ext, file: f });
+  }
+  return result;
+}
 submit("item", async (data, form) => {
+  if (saving) return;
+  const id = editId,
+    kind = form.elements.jenis.value,
+    cert = kind === "Sertifikasi",
+    project = kind === "Portofolio";
+  const files = cert || project ? Array.from($("newDocs").files) : [];
+  const old = editing?.lampiran || [];
+  const deleteSet = new Set(
+    Array.from($("oldDocs").querySelectorAll(":checked"), (el) => el.value),
+  );
+  const keep = cert && files.length ? [] : old.filter((path) => !deleteSet.has(path));
+  if (keep.length + files.length > (cert ? 1 : 6)) throw Error("Jumlah lampiran melebihi batas.");
+  data.jenis = kind;
   data.terjemahan = bacaBahasa(form);
   data.terbit = form.elements.terbit.checked;
-  const table = db.from("fh_konten");
-  await hasil(
-    (editId ? table.update(data).eq("id", editId) : table.insert(data))
+  data.berlaku = data.berlaku || null;
+  for (const key of ["penerbit", "nomor", "verifikasi", "teknologi"])
+    data[key] = (data[key] || "").trim();
+  const added = [];
+  saving = true;
+  form.inert = true;
+  let sent = false;
+  try {
+    for (const { path, file } of await validateDocs(files, cert)) {
+      await hasil(db.storage.from("fh-karya").upload(path, file, { cacheControl: "60" }));
+      added.push(path);
+    }
+    data.lampiran = keep.concat(added);
+    const table = db.from("fh_konten");
+    sent = true;
+    const response = await (id ? table.update(data).eq("id", id) : table.insert(data))
       .select("id")
-      .single(),
-  );
+      .single();
+    if (response.error) {
+      sent = !response.status || response.status >= 500;
+      throw Error(response.error.message);
+    }
+  } catch (e) {
+    if (!sent) await removeDocs(added);
+    if (sent)
+      throw Error("Respons server belum pasti. Muat ulang dan cek daftar sebelum mencoba lagi.");
+    throw e;
+  } finally {
+    saving = false;
+    form.inert = false;
+  }
   form.reset();
-  await muat();
-  info("Konten tersimpan.");
+  const cleaned = await removeDocs(old.filter((path) => !keep.includes(path)));
+  if ($("filter").value) $("filter").value = kind;
+  try {
+    await muat();
+  } catch {
+    info("Konten sudah tersimpan. Muat ulang untuk melihat daftar terbaru.");
+    return;
+  }
+  info(cleaned ? "Konten tersimpan." : "Konten tersimpan. Periksa file lama di bucket fh-karya.");
 });
 submit("password", async (data, form) => {
   await hasil(db.auth.updateUser({ password: data.baru }));
@@ -193,8 +340,7 @@ submit("biodata", async (data, form) => {
     for (const key of ["foto", "cv"]) {
       const file = $(key).files[0];
       const reset = $(key === "foto" ? "resetFoto" : "hapusCv").checked;
-      if (file && reset)
-        throw Error("Pilih unggah atau hapus untuk " + key + ".");
+      if (file && reset) throw Error("Pilih unggah atau hapus untuk " + key + ".");
       if (!file && !reset) continue;
       if (profilAktif[key]) lama.push(profilAktif[key]);
       data[key] = null;
@@ -213,9 +359,7 @@ submit("biodata", async (data, form) => {
         data[key] = path;
       }
     }
-    profilAktif = await hasil(
-      db.from("fh_profil").update(data).eq("id", 1).select().single(),
-    );
+    profilAktif = await hasil(db.from("fh_profil").update(data).eq("id", 1).select().single());
   } catch (e) {
     if (baru.length) await storage.remove(baru);
     throw e;
@@ -245,9 +389,7 @@ function balasEmail(row) {
   const email = row.email.trim();
   const valid = /^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,63}$/.test(email);
   if (!valid) {
-    wrap.append(
-      elemen("p", "Periksa alamat ini secara manual sebelum membalas."),
-    );
+    wrap.append(elemen("p", "Periksa alamat ini secara manual sebelum membalas."));
     return wrap;
   }
   const subject = elemen("input", ""),
@@ -269,10 +411,7 @@ function balasEmail(row) {
   buttons.className = "flex";
   const open = (useGmail) => {
     const query =
-      "subject=" +
-      encodeURIComponent(subject.value) +
-      "&body=" +
-      encodeURIComponent(body.value);
+      "subject=" + encodeURIComponent(subject.value) + "&body=" + encodeURIComponent(body.value);
     const url = useGmail
       ? "https://mail.google.com/mail/?view=cm&fs=1&to=" +
         encodeURIComponent(email) +
@@ -327,9 +466,7 @@ albumForm.onreset = () => {
 async function hapusBerkas(path) {
   const { error } = await db.storage.from("fh-kegiatan").remove([path]);
   if (error)
-    info(
-      "Perubahan disimpan, tetapi file lama belum terhapus. Periksa Storage → fh-kegiatan.",
-    );
+    info("Perubahan disimpan, tetapi file lama belum terhapus. Periksa Storage → fh-kegiatan.");
 }
 async function muatFoto() {
   const list = $("albumList");
@@ -363,8 +500,7 @@ async function muatFoto() {
           isiForm(albumForm, row);
           $("gambar").required = false;
           $("photoTitle").textContent = "Edit foto";
-          $("fileNote").textContent =
-            "Biarkan file kosong untuk mempertahankan foto lama.";
+          $("fileNote").textContent = "Biarkan file kosong untuk mempertahankan foto lama.";
           albumForm.scrollIntoView();
         }),
         aksi("Hapus", async () => {
@@ -393,9 +529,7 @@ async function muatFoto() {
       list.append(card);
     }
   } catch (err) {
-    list.textContent =
-      "Galeri belum dapat dimuat. Periksa galeri.sql dan koneksi. " +
-      err.message;
+    list.textContent = "Galeri belum dapat dimuat. Periksa galeri.sql dan koneksi. " + err.message;
   }
 }
 submit("uploadForm", async (data, form) => {
@@ -411,24 +545,16 @@ submit("uploadForm", async (data, form) => {
       "image/png": "png",
       "image/webp": "webp",
     }[file.type];
-    if (!ext || file.size > 5242880)
-      throw Error("Gunakan JPG, PNG atau WebP maksimal 5 MB.");
+    if (!ext || file.size > 5242880) throw Error("Gunakan JPG, PNG atau WebP maksimal 5 MB.");
     const bitmap = await createImageBitmap(file);
     bitmap.close();
     data.path = crypto.randomUUID() + "." + ext;
-    await hasil(
-      db.storage
-        .from("fh-kegiatan")
-        .upload(data.path, file, { cacheControl: "60" }),
-    );
+    await hasil(db.storage.from("fh-kegiatan").upload(data.path, file, { cacheControl: "60" }));
   } else if (!old) throw Error("Pilih foto terlebih dahulu.");
   const table = db.from("fh_galeri");
   try {
     await hasil(
-      (old
-        ? table.update(data).eq("id", old.id).eq("path", old.path)
-        : table.insert(data)
-      )
+      (old ? table.update(data).eq("id", old.id).eq("path", old.path) : table.insert(data))
         .select("id")
         .single(),
     );

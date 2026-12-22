@@ -161,5 +161,7 @@ function terapkan() {
     else if (view === "work") koleksi(daftar.map((r) => lokal(r, ["judul", "periode", "isi"])));
     else tampilFoto(daftar.map((r) => lokal(r, ["judul", "isi"])));
   }
+  if (view === "lab") renderLab();
+  if (view === "project") showProject();
   reveal();
 }

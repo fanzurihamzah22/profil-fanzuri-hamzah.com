@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Kelola profil · Fanzuri</title>
-    <link rel="stylesheet" href="admin.css?v=3" />
+    <link rel="stylesheet" href="admin.css?v=5" />
   </head>
   <body>
     <header>
@@ -19,11 +19,7 @@
         <small>PROFIL PRIBADI</small>
         <h1>Masuk ke dashboard</h1>
         <label
-          >Email admin<input
-            name="email"
-            type="email"
-            autocomplete="username"
-            required
+          >Email admin<input name="email" type="email" autocomplete="username" required
         /></label>
         <label
           >Kata sandi<input
@@ -36,19 +32,20 @@
       </form>
       <div id="panel" hidden>
         <nav>
-          <button data-tab="ringkas">Ringkasan</button
-          ><button data-tab="profil">Profil & CV</button
-          ><button data-tab="konten">Konten</button
-          ><button data-tab="album">Foto Kegiatan</button
-          ><button data-tab="pesan">Pesan</button
-          ><button data-tab="akun">Akun</button>
+          <button data-tab="ringkas">Ringkasan</button><button data-tab="profil">Profil & CV</button
+          ><button data-tab="konten">Konten</button><button data-tab="album">Foto Kegiatan</button
+          ><button data-tab="pesan">Pesan</button><button data-tab="akun">Akun</button>
         </nav>
         <section id="ringkas">
           <h1>Ringkasan</h1>
           <div id="stats"></div>
           <article class="card">
             <div class="flex">
-              <h2>Grafik tayangan</h2>
+              <h2>Statistik situs</h2>
+              <select aria-label="Metrik" id="metrik">
+                <option value="tayangan">Tayangan</option>
+                <option value="unduhan_cv">Unduhan CV</option>
+              </select>
               <select aria-label="Rentang waktu" id="rentang">
                 <option value="7">7 hari</option>
                 <option value="30">30 hari</option>
@@ -56,8 +53,9 @@
               </select>
             </div>
             <p>
-              Setiap pemuatan halaman publik dihitung satu kali, termasuk
-              kunjungan berulang. Waktu mengikuti WIB.
+              Setiap pemuatan halaman publik dihitung satu kali, termasuk kunjungan berulang.
+              Unduhan CV dihitung sejak V5 ketika berkas berhasil diambil lewat tombol situs. Angka
+              ini tidak memastikan pengunjung menyimpan file. Waktu mengikuti WIB.
             </p>
             <div id="days"></div>
           </article>
@@ -66,32 +64,19 @@
           <h1>Profil & CV</h1>
           <form id="biodata" class="card">
             <div class="grid">
-              <label
-                >Nama lengkap<input
-                  name="nama"
-                  maxlength="90"
-                  required /></label
-              ><label
-                >Nama panggilan<input name="panggilan" maxlength="20" required
-              /></label>
+              <label>Nama lengkap<input name="nama" maxlength="90" required /></label
+              ><label>Nama panggilan<input name="panggilan" maxlength="20" required /></label>
               <label>Profesi<input name="profesi" required /></label
               ><label
-                >Instagram tanpa @<input
-                  name="instagram"
-                  pattern="[A-Za-z0-9_.]{1,30}"
-                  required
+                >Instagram tanpa @<input name="instagram" pattern="[A-Za-z0-9_.]{1,30}" required
               /></label>
             </div>
             <label>Perkenalan<textarea name="intro" required></textarea></label
-            ><label
-              >Tentang saya<textarea name="bio" required></textarea>
-            </label>
-            <label
-              >Keahlian, pisahkan dengan koma<input name="keahlian"
-            /></label>
+            ><label>Tentang saya<textarea name="bio" required></textarea></label>
+            <label>Keahlian, pisahkan dengan koma<input name="keahlian" /></label>
             <p>
-              Foto dan CV dapat dilihat publik. Maksimal 5 MB per file. Hapus
-              informasi sensitif sebelum mengunggah.
+              Foto dan CV dapat dilihat publik. Maksimal 5 MB per file. Hapus informasi sensitif
+              sebelum mengunggah.
             </p>
             <div class="grid">
               <label
@@ -99,43 +84,33 @@
                   type="file"
                   id="foto"
                   accept="image/jpeg,image/png,image/webp" /></label
-              ><label
-                >CV baru<input type="file" id="cv" accept="application/pdf"
-              /></label>
+              ><label>CV baru<input type="file" id="cv" accept="application/pdf" /></label>
             </div>
-            <label
-              ><input type="checkbox" id="resetFoto" /> Kembali ke foto
-              bawaan</label
-            ><label
-              ><input type="checkbox" id="hapusCv" /> Hapus CV dari
-              profil</label
-            >
+            <label><input type="checkbox" id="resetFoto" /> Kembali ke foto bawaan</label
+            ><label><input type="checkbox" id="hapusCv" /> Hapus CV dari profil</label>
             <button class="primary">Simpan profil</button>
           </form>
         </section>
         <section id="konten" hidden>
           <h1>Konten</h1>
+          <div class="flex filter">
+            <label
+              >Filter daftar<select id="filter">
+                <option value="">Semua kategori</option>
+              </select></label
+            >
+            <button id="addProject">+ Proyek</button><button id="addCert">+ Sertifikat</button>
+          </div>
           <div class="grid">
             <form id="item" class="card">
               <h2 id="formTitle">Tambah konten</h2>
               <label>Kategori<select name="jenis"></select></label>
+              <label>Judul atau nama instansi<input name="judul" maxlength="150" required /></label>
               <label
-                >Judul atau nama instansi<input
-                  name="judul"
-                  maxlength="150"
-                  required
+                >Periode atau tanggal<input name="periode" placeholder="Contoh 2024 – sekarang"
               /></label>
               <label
-                >Periode atau tanggal<input
-                  name="periode"
-                  placeholder="Contoh 2024 – sekarang"
-              /></label>
-              <label
-                >Deskripsi atau isi artikel<textarea
-                  name="isi"
-                  rows="6"
-                  required
-                ></textarea>
+                >Deskripsi atau isi artikel<textarea name="isi" rows="6" required></textarea>
               </label>
               <label
                 >Tautan opsional<input
@@ -144,13 +119,50 @@
                   pattern="https://.+"
                   placeholder="https://"
               /></label>
-              <label
-                ><input type="checkbox" name="terbit" /> Tampilkan di situs
-                publik</label
-              >
+              <fieldset id="credential" hidden disabled>
+                <legend>Data sertifikat</legend>
+                <label
+                  >Penerbit<input
+                    name="penerbit"
+                    maxlength="150"
+                    placeholder="Nama lembaga penerbit"
+                /></label>
+                <label
+                  >Nomor kredensial publik (opsional)<input name="nomor" maxlength="120"
+                /></label>
+                <label>Berlaku sampai (opsional)<input type="date" name="berlaku" /></label>
+                <label
+                  >URL verifikasi resmi<input
+                    type="url"
+                    name="verifikasi"
+                    pattern="https://.+"
+                    placeholder="https://"
+                /></label>
+              </fieldset>
+              <fieldset id="project" hidden disabled>
+                <legend>Data proyek</legend>
+                <label
+                  >Teknologi, pisahkan dengan koma<input
+                    name="teknologi"
+                    maxlength="400"
+                    placeholder="VLAN, MikroTik, OSPF"
+                /></label>
+                <p>Gunakan deskripsi untuk menjelaskan masalah, peranmu, solusi dan hasil.</p>
+              </fieldset>
+              <fieldset id="docs" hidden disabled>
+                <legend>Lampiran</legend>
+                <div id="oldDocs"></div>
+                <p id="fileHelp"></p>
+                <input id="newDocs" type="file" aria-label="Lampiran baru" />
+                <p id="picked"></p>
+                <p>
+                  Samarkan data pribadi dan jaringan internal. Lampiran terbit dapat diunduh siapa
+                  pun.
+                </p>
+              </fieldset>
+              <label><input type="checkbox" name="terbit" /> Tampilkan di situs publik</label>
               <div class="flex">
-                <button class="primary">Simpan</button
-                ><button type="reset">Batal</button>
+                <button class="primary">Simpan</button><button type="reset">Batal</button>
               </div>
             </form>
             <div id="list"></div>
@@ -161,15 +173,9 @@
           <div class="grid">
             <form class="card" id="uploadForm">
               <h2 id="photoTitle">Tambah foto</h2>
-              <label
-                >Judul kegiatan<input name="judul" required maxlength="150"
-              /></label>
-              <label
-                >Tanggal kegiatan<input name="tanggal" type="date" required
-              /></label>
-              <label
-                >Keterangan<textarea name="isi" maxlength="2000"></textarea>
-              </label>
+              <label>Judul kegiatan<input name="judul" required maxlength="150" /></label>
+              <label>Tanggal kegiatan<input name="tanggal" type="date" required /></label>
+              <label>Keterangan<textarea name="isi" maxlength="2000"></textarea></label>
               <label
                 >Foto JPG, PNG atau WebP (maks. 5 MB)<input
                   id="gambar"
@@ -178,13 +184,9 @@
                   required
               /></label>
               <p id="fileNote">Pilih foto yang boleh dipublikasikan.</p>
-              <label
-                ><input type="checkbox" name="terbit" /> Tampilkan di galeri
-                publik</label
-              >
+              <label><input type="checkbox" name="terbit" /> Tampilkan di galeri publik</label>
               <div class="flex">
-                <button class="primary">Simpan foto</button
-                ><button type="reset">Batal</button>
+                <button class="primary">Simpan foto</button><button type="reset">Batal</button>
               </div>
             </form>
             <div id="albumList"></div>
@@ -212,8 +214,8 @@
     <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="koneksi.js"></script>
-    <script src="grafik.js"></script>
+    <script src="grafik.js?v=5"></script>
     <script src="terjemahan.js"></script>
-    <script src="admin.js?v=3"></script>
+    <script src="admin.js?v=5"></script>
   </body>
 </html>
