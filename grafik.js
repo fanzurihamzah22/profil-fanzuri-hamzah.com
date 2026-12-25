@@ -28,7 +28,7 @@ function dataGrafik(rows, hari, range) {
 }
 const pageNames = {
   about: "Tentang saya",
-  work: "Karya & riwayat",
+  work: "Pendidikan dan Pengalaman",
   lab: "Lab jaringan",
   photos: "Foto kegiatan",
   contact: "Kontak",

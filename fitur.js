@@ -20,7 +20,7 @@ Object.assign(kata, {
   step: ["Langkah", "Step", "Schritt"],
   networkLabel: ["Diagram jaringan kantor", "Office network diagram", "Diagramm des Büronetzwerks"],
   project: ["Detail proyek", "Project details", "Projektdetails"],
-  backWork: ["← Kembali ke karya", "← Back to work", "← Zurück zu den Projekten"],
+  backWork: ["← Kembali ke Pendidikan dan Pengalaman", "← Back to Education and Experience", "← Zurück zu Ausbildung und Erfahrung"],
   detail: ["Lihat proyek", "View project", "Projekt ansehen"],
   aboutProject: ["Tentang proyek", "About the project", "Über das Projekt"],
   missing: ["Proyek belum tersedia.", "Project unavailable.", "Projekt nicht verfügbar."],

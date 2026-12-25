@@ -54,7 +54,7 @@ const kata = {
   ],
   top: ["Kembali ke atas", "Back to top", "Nach oben"],
   cv: ["Unduh CV", "Download CV", "Lebenslauf herunterladen"],
-  work: ["Karya & riwayat", "Work & background", "Projekte & Werdegang"],
+  work: ["Pendidikan dan Pengalaman", "Education and Experience", "Ausbildung und Erfahrung"],
   open: ["Buka tautan ↗", "Open link ↗", "Link öffnen ↗"],
   Pendidikan: ["Pendidikan", "Education", "Ausbildung"],
   Pengalaman: ["Pengalaman", "Experience", "Berufserfahrung"],
