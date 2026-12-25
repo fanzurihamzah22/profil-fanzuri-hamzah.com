@@ -2510,3 +2510,19 @@ textarea {
     padding: 8px 12px;
   }
 }
+
+/* V10: ruang untuk tujuh tautan utama */
+@media (min-width: 1161px) {
+  header .bar {gap:14px}
+  header .bar nav {gap:clamp(14px,1.45vw,25px);font-size:clamp(12px,.98vw,14px)}
+}
+@media (min-width:981px) and (max-width:1160px) {
+  #toggle {display:flex}
+  header .tools {margin-left:auto}
+  header nav {display:none}
+  header nav.show {display:flex;position:absolute;top:100%;inset-inline:0;background:var(--bg);border-block:1px solid var(--line);flex-direction:column;align-items:start;padding:15px 6% 27px;box-shadow:0 20px 32px #0002}
+  header .bar nav.show {font-size:16px;gap:4px}
+}
+@media (max-width:760px) {
+  header nav.show {max-height:calc(100dvh - 72px);overflow:auto}
+}

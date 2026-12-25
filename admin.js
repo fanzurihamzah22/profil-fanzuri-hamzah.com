@@ -93,6 +93,9 @@ function tampilkan(rows, box, tabel) {
           setFields(r.jenis);
           showFiles();
           isiForm($("item"), r);
+          $("slot10").value = slot10(r) || "";
+          $("source10").value = r.terjemahan?.proyek?.source || "";
+          $("movie10").value = r.terjemahan?.proyek?.video || "";
           if (r.jenis === "Artikel") $("postTags").value = r.teknologi || "";
           $("formTitle").textContent = r.jenis === "Artikel" ? "Edit artikel" : "Edit konten";
           $("item").scrollIntoView();
@@ -117,6 +120,11 @@ function tampilkan(rows, box, tabel) {
       link.rel = "noopener noreferrer";
       actions.append(link);
     }
+    if (r.jenis === "Portofolio" && r.terbit) {
+      const a=elemen("a","Lihat proyek ↗");
+      a.href="proyek.html?id="+encodeURIComponent(slot10(r)||r.id);
+      a.target="_blank"; a.rel="noopener"; actions.append(a);
+    }
     card.append(actions);
     box.append(card);
   }
@@ -127,6 +135,7 @@ async function muat() {
 
     syncMail(),
   ]);
+  daftar10 = items;
   $("filter").onchange = () =>
     tampilkan(
       items.filter((x) => !$("filter").value || x.jenis === $("filter").value),
@@ -173,6 +182,16 @@ $("out").onclick = $("abortLogin").onclick = logout;
 let editing = null,
   saving = false;
 const itemForm = $("item");
+let daftar10 = [];
+for (const p of pilihan10) $("slot10").add(new Option(p.title[0],p.id));
+$("fill10").onclick = () => {
+  const p = built10($("slot10").value);
+  if (!p) return info("Pilih proyek bawaan pada kolom posisi.");
+  if (itemForm.elements.judul.value && !confirm("Ganti judul, pengantar, terjemahan, teknologi dan tautan dengan contoh?")) return;
+  isiForm(itemForm,{judul:p.title[0],isi:p.intro[0],teknologi:p.stack,tautan:live10+p.demo,
+    terjemahan:{en:{judul:p.title[1],isi:p.intro[1]},de:{judul:p.title[2],isi:p.intro[2]}}});
+  $("source10").value = source10(p);
+};
 function setFields(kind) {
   const cert = kind === "Sertifikasi",
     project = kind === "Portofolio";
@@ -297,6 +316,12 @@ submit("item", async (data, form) => {
   data.jenis = kind;
   data.terjemahan = bacaBahasa(form);
   data.terbit = form.elements.terbit.checked;
+  if (project) {
+    const slot=$("slot10").value;
+    if (slot && data.terbit && daftar10.some(r=>r.id!==id && r.jenis==="Portofolio" && r.terbit && slot10(r)===slot))
+      throw Error("Posisi ini sudah terisi. Edit entri yang terbit atau pilih Proyek tambahan.");
+    data.terjemahan.proyek = {slot, source:$("source10").value.trim(), video:$("movie10").value.trim()};
+  }
   data.berlaku = data.berlaku || null;
   for (const key of ["penerbit", "nomor", "verifikasi", "teknologi"])
     data[key] = (data[key] || "").trim();

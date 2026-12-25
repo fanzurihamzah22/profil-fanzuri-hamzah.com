@@ -54,6 +54,10 @@ const kata = {
   ],
   top: ["Kembali ke atas", "Back to top", "Nach oben"],
   cv: ["Unduh CV", "Download CV", "Lebenslauf herunterladen"],
+  portfolio: ["Portofolio Proyek","Project Portfolio","Projektportfolio"],
+  view10: ["Lihat portofolio","View portfolio","Portfolio ansehen"],
+  other10: ["Proyek lainnya","More projects","Weitere Projekte"],
+  pdf10: ["Unduh portofolio (PDF)","Download portfolio (PDF)","Portfolio herunterladen (PDF)"],
   work: ["Pendidikan dan Pengalaman", "Education and Experience", "Ausbildung und Erfahrung"],
   open: ["Buka tautan ↗", "Open link ↗", "Link öffnen ↗"],
   Pendidikan: ["Pendidikan", "Education", "Ausbildung"],
@@ -162,7 +166,7 @@ function terapkan() {
     else tampilFoto(daftar.map((r) => lokal(r, ["judul", "isi"])));
   }
   if (view === "lab") renderLab();
-  if (view === "project") showProject();
+  if (view === "portfolio" || view === "project") render10();
   page7(p);
   reveal();
 }

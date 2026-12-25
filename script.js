@@ -11,6 +11,7 @@ const oldAnchors = {
   "#kontak": "kontak.html",
   "#kirim": "kontak.html#kirim",
 };
+if (view === "work" && location.hash === "#portofolio") location.replace("portofolio.html");
 if (view === "about" && oldAnchors[location.hash]) location.replace(oldAnchors[location.hash]);
 let username = "fanzurihamzah22";
 const $ = (id) => document.getElementById(id);
@@ -164,7 +165,7 @@ function profil(p) {
   );
   $("edit").href = "https://www.instagram.com/" + username + "/";
   $("cvLink").hidden = !p.cv;
-  $("workLink").hidden = !!p.cv;
+  $("workLink").hidden = false;
   $("cvLink").onclick = downloadCV;
   if (p.cv) $("cvLink").href = media(p.cv) + "?download=CV.pdf";
   const schema = document.querySelector('[type="application/ld+json"]');
@@ -285,6 +286,7 @@ if (db) {
     view === "work" ||
     view === "photos" ||
     view === "project" ||
+    view === "portfolio" ||
     view === "blog" ||
     view === "article"
   )
@@ -301,7 +303,7 @@ if (db) {
   // Kategori perkiraan berdasarkan lebar layar, tanpa ID pengunjung.
   async function hitungHalaman() {
     let { error } = await db.rpc("fh_tayang", {
-      p_halaman: ["praktik", "kabel"].includes(view) ? "lab" : view,
+      p_halaman: ["praktik", "kabel"].includes(view) ? "lab" : view === "portfolio" ? "project" : view,
       p_perangkat: screenGroup,
     });
     if (error?.code === "PGRST202") ({ error } = await db.rpc("fh_hitung"));
@@ -346,7 +348,10 @@ if (db) {
 async function ambilDaftar() {
   const foto = view === "photos";
   try {
-    if (view === "project" || view === "article") {
+    if (view === "portfolio" || (view === "project" && built10(new URLSearchParams(location.search).get("id")))) {
+      daftar = await hasil(db.from("fh_konten").select("*").eq("terbit", true)
+        .eq("jenis", "Portofolio").order("dibuat", {ascending:false}));
+    } else if (view === "project" || view === "article") {
       const id = new URLSearchParams(location.search).get("id");
       if (/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id || ""))
         daftar = await hasil(
@@ -384,6 +389,7 @@ async function ambilDaftar() {
           .eq("terbit", true)
           .order(foto ? "tanggal" : "dibuat", { ascending: false }),
       );
+    if (view === "work") daftar = daftar.filter(row => row.jenis !== "Portofolio");
     loadState = "";
   } catch {
     loadState = "loadError";

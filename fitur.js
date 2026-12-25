@@ -20,7 +20,7 @@ Object.assign(kata, {
   step: ["Langkah", "Step", "Schritt"],
   networkLabel: ["Diagram jaringan kantor", "Office network diagram", "Diagramm des Büronetzwerks"],
   project: ["Detail proyek", "Project details", "Projektdetails"],
-  backWork: ["← Kembali ke Pendidikan dan Pengalaman", "← Back to Education and Experience", "← Zurück zu Ausbildung und Erfahrung"],
+  backWork: ["← Kembali ke portofolio", "← Back to portfolio", "← Zurück zum Portfolio"],
   detail: ["Lihat proyek", "View project", "Projekt ansehen"],
   aboutProject: ["Tentang proyek", "About the project", "Über das Projekt"],
   missing: ["Proyek belum tersedia.", "Project unavailable.", "Projekt nicht verfügbar."],
@@ -261,8 +261,7 @@ function showProject() {
   const grid = make("div", "projectGrid"),
     desc = make("div", "projectText");
   desc.append(elemen("h2", t("aboutProject")), elemen("p", row.isi));
-  const a = external(row.tautan, t("open"));
-  if (a) desc.append(a);
+  desc.append(actions10(row.tautan, row.terjemahan?.proyek?.source, row.terjemahan?.proyek?.video));
   grid.append(desc);
   if (row.lampiran?.length) {
     const docs = make("div", "projectPhotos");

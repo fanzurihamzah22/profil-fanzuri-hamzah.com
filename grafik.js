@@ -32,7 +32,7 @@ const pageNames = {
   lab: "Lab jaringan",
   photos: "Foto kegiatan",
   contact: "Kontak",
-  project: "Detail proyek",
+  project: "Portofolio dan detail proyek",
   terminal: "Terminal",
   blog: "Blog",
   article: "Artikel",

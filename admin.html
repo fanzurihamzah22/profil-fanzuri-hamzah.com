@@ -335,6 +335,12 @@
                 </fieldset>
                 <fieldset id="project" hidden disabled>
                   <legend>Data proyek</legend>
+                  <label>Posisi di portofolio<select id="slot10"><option value="">Proyek tambahan</option></select></label>
+                  <p>Pilih proyek bawaan lalu klik Isi dari contoh untuk menyalin teks tiga bahasa. Versi terbit menggantikan judul, pengantar, teknologi dan tautan. Gambar dan pembahasan bawaan tetap ada. Jika dikembalikan ke draf, versi bawaan tampil lagi.</p>
+                  <button id="fill10" type="button">Isi dari contoh</button>
+                  <label>Kode sumber (HTTPS)<input type="url" id="source10" pattern="https://.+" placeholder="https://github.com/" /></label>
+                  <label>Video tambahan (HTTPS)<input type="url" id="movie10" pattern="https://.+" placeholder="https://" /></label>
+                  <p>Isi Tautan opsional di atas untuk tombol demo. <a href="portofolio.html" target="_blank" rel="noopener">Lihat portofolio ↗</a></p>
                   <label
                     >Teknologi, pisahkan dengan koma<input
                       name="teknologi"
@@ -481,10 +487,11 @@
     <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="koneksi.js"></script>
-    <script src="grafik.js?v=9.1"></script>
+    <script src="grafik.js?v=10"></script>
     <script src="terjemahan.js"></script>
     <script src="pusat.js?v=6"></script>
     <script src="tulisan.js?v=7"></script>
-    <script src="admin.js?v=7"></script>
+    <script src="pilihan.js?v=10"></script>
+    <script src="admin.js?v=10"></script>
   </body>
 </html>
